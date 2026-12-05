@@ -3,7 +3,7 @@
  "days": {
   "2026-12-05": {
    "note": "21-30度",
-   "savedAt": 1796466447254,
+   "savedAt": 1796466448254,
    "top": {
     "id": "teeWhite",
     "c": "white"
@@ -19,7 +19,10 @@
    "img": "gh:images/days/2026-12-05-mxaakwde.png",
    "iw": 202,
    "ih": 560,
-   "items": []
+   "items": [
+    "shirtBrown",
+    "skirtKhaki"
+   ]
   }
  },
  "deleted": {

@@ -150,6 +150,7 @@ dialog#setd::backdrop{background:#0006}
 .setf input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);min-height:44px}
 .srow{display:flex;gap:8px;flex-wrap:wrap}.srow .btn2{flex:1;text-align:center}.filebtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
 .smut{margin:0;font-size:13px;color:var(--mut)}.sstat{margin:0;font-size:14px;min-height:1.4em}
+.taghint{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--acc)}
 .empty{color:var(--mut);font-size:15px;padding:14px 0}
 .big{display:flex;gap:10px;margin-bottom:6px}
 .big div{flex:1;background:var(--bg);border-radius:16px;padding:10px 12px}
@@ -200,7 +201,7 @@ dialog#setd::backdrop{background:#0006}
     </div>
     <div id="v-dress">
       <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
-      <div class="rail" id="rail"></div>
+      <p class="taghint" id="taghint" hidden>👇 勾選今天穿了目錄裡的哪些單品（可複選）</p><div class="rail" id="rail"></div>
       <p class="sum" id="sum"></p>
     </div>
     <div id="v-cal" hidden></div>
@@ -221,7 +222,7 @@ dialog#setd::backdrop{background:#0006}
   <div class="srow"><button type="button" class="btn2" id="cSync">立刻同步</button><button type="button" class="btn2" id="cOut">清除 Token</button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-05c</p>
+  <p class="smut">版本 2026-12-05d</p>
 </form></dialog>
 <div class="savebar"><div class="in">
   <input id="note" maxlength="40" placeholder="備註（選填），例如：面試、約會" autocomplete="off">
@@ -260,7 +261,7 @@ const label=o=>ITEMS[o.id].none?'':COLORS[o.c][0]+ITEMS[o.id].name;
 const names=o=>o.img?'📷 照片穿搭'+((o.items||[]).length?'（'+o.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'）':''):CATS.map(([k])=>label(o[k])).filter(Boolean).join('、');
 const clone=o=>JSON.parse(JSON.stringify(o));
 const ok=(o,k)=>o[k]&&ITEMS[o[k].id]&&ITEMS[o[k].id].cat===k;
-const okImg=s=>typeof s==='string'&&(/^gh:images\/[\w.\/-]+$/.test(s)||/^\/_blob\/[\w.-]+$/.test(s)||/^https:\/\//.test(s)||/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<400000);
+const okImg=s=>typeof s==='string'&&(/^gh:images\/[\w.\/-]+$/.test(s)||/^\/_blob\/[\w.-]+$/.test(s)||/^https:\/\//.test(s)||/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<900000);
 const valid=o=>o&&typeof o==='object'&&['top','bottom'].every(k=>ok(o,k));
 const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;r.items=Array.isArray(o.items)?[...new Set(o.items.filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,8):[]}return r};
 
@@ -387,7 +388,7 @@ function renderDress(){
  if(draft.img&&cat==='hair')cat='top';
  $('cats').innerHTML=CATS.filter(([k])=>!draft.img||k!=='hair').map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
  $('rail').innerHTML=Object.entries(ITEMS).filter(([,v])=>v.cat===cat).map(([id,v])=>`<button class="item${v.none?' none':''}" data-id="${id}" aria-pressed="${draft.img?(draft.items||[]).includes(id):draft[cat].id===id}">${icon(id,v.c,v.stripe)}<span>${label({id,c:v.c})}</span></button>`).join('');
- $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：可以勾選今天穿了目錄裡的哪些單品，統計會算進去（可複選，不想勾也沒關係）'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;
+ $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：可以勾選今天穿了目錄裡的哪些單品，統計會算進去（可複選，不想勾也沒關係）'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;$('taghint').hidden=!draft.img;
 }
 function renderHead(){
  const d=parse(cur),t=ymd(new Date());
@@ -495,7 +496,7 @@ const GH=(()=>{
   return {data:t.trim()?JSON.parse(t):fb,sha:j.sha}}
  async function put(path,content,msg,sha){const r=await api(cp(path),{method:'PUT',body:JSON.stringify({message:msg,content,branch:BR,...(sha?{sha}:{})})});if(!r.ok)await fail(r);return (await r.json()).content.sha}
  const local={};
- async function putImage(day,blob){const path=`images/days/${day}-${Date.now().toString(36)}.webp`;const bytes=new Uint8Array(await blob.arrayBuffer());
+ async function putImage(day,blob){const path=`images/days/${day}-${Date.now().toString(36)}.${blob.type==='image/png'?'png':'webp'}`;const bytes=new Uint8Array(await blob.arrayBuffer());
   await put(path,b64(bytes),'角色圖 '+day,null);local[path]=URL.createObjectURL(blob);return 'gh:'+path}
  const raw=path=>{const c=cfg();return `https://raw.githubusercontent.com/${c.owner}/${c.repo}/${BR}/${path}`};
  async function check(){const r=await api(rp());if(r.status===401)return {ok:false,msg:'Token 無效或已過期'};if(r.status===404)return {ok:false,msg:'找不到 repo，或 Token 沒有這個 repo 的權限'};if(!r.ok)await fail(r);
@@ -516,8 +517,9 @@ function mergeIn(remote){let changed=false;const rd=remote.days||{},rx=remote.de
  for(const k in rd){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!valid(rd[k]))continue;const r=clean(rd[k]);if(!log[k]||(r.savedAt||0)>(log[k].savedAt||0)){if(JSON.stringify(log[k])!==JSON.stringify(r)){log[k]=r;changed=true}}}
  for(const k in dels){if(log[k]&&(log[k].savedAt||0)<dels[k]){delete log[k];changed=true}else if(log[k])delete dels[k]}
  return changed}
+async function migrateImgs(){for(const k in log){const o=log[k];if(o.img&&o.img.startsWith('data:')){const blob=await (await fetch(o.img)).blob();const ref=await GH.putImage(k,blob);o.img=ref;o.savedAt=(o.savedAt||0)+1;if(k===cur&&draft.img&&draft.img.startsWith('data:')){draft.img=ref;draft.savedAt=o.savedAt}dirty=true}}persist()}
 async function sync(){if(!GH.ready()||syncing)return;syncing=true;syncMsg='';
- try{for(let n=0;n<4;n++){const {data,sha}=await GH.getJson('data/log.json',{v:1,days:{},deleted:{}});
+ try{await migrateImgs();for(let n=0;n<4;n++){const {data,sha}=await GH.getJson('data/log.json',{v:1,days:{},deleted:{}});
    const changed=mergeIn(data);persist();
    const out={v:1,days:log,deleted:dels};const same=JSON.stringify({d:data.days||{},x:data.deleted||{}})===JSON.stringify({d:log,x:dels});
    if(changed&&!touched){const before=JSON.stringify(draft);if(log[cur]){pickDraft();if(JSON.stringify(draft)!==before)wear()}}
@@ -570,14 +572,14 @@ async function prepImg(file,H,q){
  if(b<0){t=0;l=0;b=c.height-1;r=c.width-1}
  const w=r-l+1,hh=b-t+1,s=Math.min(1,H/hh),o=document.createElement('canvas');o.width=Math.round(w*s);o.height=Math.round(hh*s);
  o.getContext('2d').drawImage(c,l,t,w,hh,0,0,o.width,o.height);
- const blob=await new Promise(res=>o.toBlob(res,'image/webp',q));return {blob,w:o.width,h:o.height,canvas:o};
+ let blob=await new Promise(res=>o.toBlob(res,'image/webp',q));if(!blob||blob.type!=='image/webp')blob=await new Promise(res=>o.toBlob(res,'image/png'));return {blob,w:o.width,h:o.height,canvas:o};
 }
 $('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  const btn=$('pup');btn.disabled=true;btn.textContent='處理中…';
  try{
   let url=null,w,hh;
-  if(GH.ready()&&navigator.onLine){try{const p=await prepImg(f,1000,.85);url=await GH.putImage(cur,p.blob);w=p.w;hh=p.h}catch(err){url=null}}
-  if(!url){const p=await prepImg(f,560,.78);url=p.canvas.toDataURL('image/webp',.78);w=p.w;hh=p.h;if(url.length>=400000)throw new Error('big')}
+  if(GH.ready()){try{const p=await prepImg(f,1000,.85);url=await GH.putImage(cur,p.blob);w=p.w;hh=p.h}catch(err){url=null}}
+  if(!url){const p=await prepImg(f,480,.78);url=p.canvas.toDataURL('image/webp',.78);w=p.w;hh=p.h;if(url.length>=900000)throw new Error('big')}
   draft.img=url;draft.iw=w;draft.ih=hh;draft.items=draft.items||[];wear();render();talk('好可愛！記得按儲存喔');
  }catch(err){console.error('upl',err);talk('這張圖讀不進來，換一張試試')}
  btn.disabled=false;btn.textContent='📷 上傳角色圖';

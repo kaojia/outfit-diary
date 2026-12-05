@@ -3,7 +3,7 @@
 // - pics/ 角色圖：快取優先（檔案不會變）
 // - 上傳的角色圖（raw.githubusercontent.com）：先給快取，背景更新
 // - api.github.com：完全不攔截，資料一定是最新的
-const SHELL = 'shell-v10', PICS = 'pics-v1', IMAGES = 'images-v1'
+const SHELL = 'shell-v11', PICS = 'pics-v1', IMAGES = 'images-v1'
 const BASE = new URL('./', self.location).pathname
 
 self.addEventListener('install', (e) => {

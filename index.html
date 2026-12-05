@@ -191,7 +191,7 @@ dialog#setd::backdrop{background:#0006}
     <div class="floor"></div>
     <div class="actor" id="actor"><div class="say" id="say"></div><div class="bob" id="bob"><svg id="me" viewBox="0 0 200 440" role="img" aria-label="我的角色"></svg><img id="pic" alt="我的角色" draggable="false" hidden></div><div class="shadow"></div></div>
     <div class="hint" id="hint">點一下跟她打招呼</div>
-    <div class="pend" id="pend" hidden>這套的 AI 角色圖還在生成中，先顯示基本造型</div>
+    <div class="pend" id="pend" hidden>這套還沒有角色圖，先顯示基本造型（可以上傳照片角色圖）</div>
   </div>
   <section class="panel">
     <div class="tabs" role="tablist">
@@ -222,7 +222,7 @@ dialog#setd::backdrop{background:#0006}
   <div class="srow"><button type="button" class="btn2" id="cSync">立刻同步</button><button type="button" class="btn2" id="cOut">清除 Token</button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-05d</p>
+  <p class="smut">版本 2026-12-05e</p>
 </form></dialog>
 <div class="savebar"><div class="in">
   <input id="note" maxlength="40" placeholder="備註（選填），例如：面試、約會" autocomplete="off">
@@ -237,12 +237,14 @@ const ITEMS={
  shirtGreenStripe:{cat:'top',name:'直條紋襯衫',c:'green',p:SHIRT,stripe:1},
  shirtWhite:{cat:'top',name:'襯衫',c:'white',p:SHIRT},
  shirtSage:{cat:'top',name:'襯衫',c:'sage',p:SHIRT},
+ shirtBrown:{cat:'top',name:'格紋襯衫',c:'brown',p:SHIRT},
  tankBlue:{cat:'top',name:'背心',c:'blue',p:'M8 2h2c0 3 4 3 4 0h2c0 3 1 5 2 6v13H6V8c1-1 2-3 2-6z'},
  teeBlack:{cat:'top',name:'T恤',c:'black',p:TEE},
  teeWhite:{cat:'top',name:'T恤',c:'white',p:TEE},
  shortsBlack:{cat:'bottom',name:'短褲',c:'black',p:'M6 5h12l1 10h-6l-1-4-1 4H5z'},
  pantsBlack:{cat:'bottom',name:'長褲',c:'black',p:'M6 3h12l1 18h-5l-2-11-2 11H5z'},
  jeans:{cat:'bottom',name:'牛仔長褲',c:'denim',p:'M6 3h12l1 18h-5l-2-11-2 11H5z'},
+ skirtKhaki:{cat:'bottom',name:'毛呢短裙',c:'khaki',p:'M8 4h8l4 13H4z'},
  hairLong:{cat:'hair',name:'長捲髮',c:'hair'},
  ponytail:{cat:'hair',name:'馬尾',c:'hair'},
  straightMid:{cat:'hair',name:'中長直髮',c:'hair'},
@@ -250,7 +252,7 @@ const ITEMS={
  lowBun:{cat:'hair',name:'低丸子頭',c:'hair'},
  halfBun:{cat:'hair',name:'半丸子頭',c:'hair'}
 };
-const COLORS={white:['白色','#f3f0e8'],black:['黑色','#2a2a2f'],lightblue:['淺藍','#a9c8ea'],green:['綠色','#5f9a6a'],blue:['藍色','#3d6fb8'],denim:['','#4f74a8'],hair:['','#3a2a22'],sage:['莫蘭迪綠','#9eac92']};
+const COLORS={white:['白色','#f3f0e8'],black:['黑色','#2a2a2f'],lightblue:['淺藍','#a9c8ea'],green:['綠色','#5f9a6a'],blue:['藍色','#3d6fb8'],denim:['','#4f74a8'],hair:['','#3a2a22'],sage:['莫蘭迪綠','#9eac92'],brown:['咖啡色','#7b5a43'],khaki:['卡其色','#cbb9a0']};
 const DEF={top:{id:'teeWhite',c:'white'},bottom:{id:'jeans',c:'denim'},hair:{id:'hairLong',c:'hair'}};
 const WD='日一二三四五六';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

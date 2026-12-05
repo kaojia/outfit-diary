@@ -98,7 +98,7 @@ h1{font-size:20px;font-weight:900;margin:0;flex:1;letter-spacing:.02em}
 .quick img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
 .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .item{border:2px solid var(--line);background:var(--bg);border-radius:18px;padding:10px 4px 8px;display:grid;justify-items:center;gap:4px;font-size:14px;min-height:92px}
-.item svg{width:44px;height:44px}.hthumb{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 0;background:#ffe3d6}.item.none svg path{fill:var(--mut)}
+.item svg{width:44px;height:44px}.hthumb{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 0;background:#ffe3d6}.item.none svg path{fill:var(--mut)}.ithumb{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 3px #0002)}.rowi img.ithumb{width:28px;height:28px;border-radius:0;object-fit:contain}
 .item[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
 h3{font-size:14px;margin:14px 0 8px;color:var(--mut);font-weight:500}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
@@ -222,7 +222,7 @@ dialog#setd::backdrop{background:#0006}
   <div class="srow"><button type="button" class="btn2" id="cSync">立刻同步</button><button type="button" class="btn2" id="cOut">清除 Token</button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-05f</p>
+  <p class="smut">版本 2026-12-05g</p>
 </form></dialog>
 <div class="savebar"><div class="in">
   <input id="note" maxlength="40" placeholder="備註（選填），例如：面試、約會" autocomplete="off">
@@ -385,7 +385,8 @@ function wander(){if(!still&&!dragging&&Date.now()-lastAct>5000&&!document.hidde
 place();setTimeout(()=>{showTag()},3500);/* 2026-12-05: 人物固定在中間，不左右移動（wander 與拖曳移動已關閉） */
 
 /* ---------- UI ---------- */
-let icN=0;const icon=(id,c,st,u=++icN)=>ITEMS[id].cat==='hair'?`<img class="hthumb" src="pics/h-${id}.webp" alt="">`:`<svg viewBox="0 0 24 24" aria-hidden="true">${st?`<defs><pattern id="st-${id}-${u}" width="2.4" height="24" patternUnits="userSpaceOnUse"><rect width="2.4" height="24" fill="#fff"/><rect width="1.2" height="24" fill="${COLORS[c][1]}"/></pattern></defs>`:''}<path d="${ITEMS[id].p}" fill="${st?`url(#st-${id}-${u})`:COLORS[c][1]}" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></svg>`;
+let icN=0;const ICONS=new Set(['shirtBlueStripe','shirtGreenStripe','shirtWhite','shirtSage','shirtBrown','tankBlue','teeBlack','teeWhite','shortsBlack','pantsBlack','jeans','skirtKhaki']);
+const icon=(id,c,st,u=++icN)=>ITEMS[id].cat==='hair'?`<img class="hthumb" src="pics/h-${id}.webp" alt="">`:ICONS.has(id)?`<img class="ithumb" src="pics/i-${id}.webp" alt="">`:`<svg viewBox="0 0 24 24" aria-hidden="true">${st?`<defs><pattern id="st-${id}-${u}" width="2.4" height="24" patternUnits="userSpaceOnUse"><rect width="2.4" height="24" fill="#fff"/><rect width="1.2" height="24" fill="${COLORS[c][1]}"/></pattern></defs>`:''}<path d="${ITEMS[id].p}" fill="${st?`url(#st-${id}-${u})`:COLORS[c][1]}" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></svg>`;
 function renderDress(){
  if(draft.img&&cat==='hair')cat='top';
  $('cats').innerHTML=CATS.filter(([k])=>!draft.img||k!=='hair').map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');

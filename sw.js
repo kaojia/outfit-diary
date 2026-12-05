@@ -3,7 +3,7 @@
 // - pics/ 角色圖：快取優先（檔案不會變）
 // - 上傳的角色圖（raw.githubusercontent.com）：先給快取，背景更新
 // - api.github.com：完全不攔截，資料一定是最新的
-const SHELL = 'shell-v2', PICS = 'pics-v1', IMAGES = 'images-v1'
+const SHELL = 'shell-v3', PICS = 'pics-v1', IMAGES = 'images-v1'
 const BASE = new URL('./', self.location).pathname
 
 self.addEventListener('install', (e) => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url)
   if (url.hostname === 'api.github.com') return
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(BASE, copy)); return res }).catch(() => caches.match(BASE)))
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(BASE, copy)); return res }).catch(() => caches.match(BASE)))
     return
   }
   if (url.origin === self.location.origin && (url.pathname.startsWith(BASE + 'pics/') || url.pathname.startsWith(BASE + 'icons/'))) {

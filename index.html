@@ -221,6 +221,7 @@ dialog#setd::backdrop{background:#0006}
   <div class="srow"><button type="button" class="btn2" id="cSync">立刻同步</button><button type="button" class="btn2" id="cOut">清除 Token</button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
+  <p class="smut">版本 2026-12-05c</p>
 </form></dialog>
 <div class="savebar"><div class="in">
   <input id="note" maxlength="40" placeholder="備註（選填），例如：面試、約會" autocomplete="off">
@@ -539,7 +540,7 @@ $('cSync').onclick=async()=>{$('cStat').textContent='同步中…';dirty=true;aw
 $('cOut').onclick=()=>{const c=GH.cfg();GH.setCfg({...c,token:''});fillSet();render()};
 $('cExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,days:log,deleted:dels},null,1)],{type:'application/json'}));a.download='outfit-diary-'+ymd(new Date())+'.json';a.click()};
 $('cImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const days=j.days||j;let n=0;for(const k in days)if(/^\d{4}-\d\d-\d\d$/.test(k)&&valid(days[k])){const r=clean(days[k]);if(!log[k]||(r.savedAt||0)>=(log[k].savedAt||0)){log[k]=r;n++}}persist();markDirty();pickDraft();wear();render();$('cStat').textContent='匯入了 '+n+' 天'}catch(err){$('cStat').textContent='這個檔案讀不出來'}};
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!navigator.serviceWorker.controller)return;reloaded=true;location.reload()})}
 pickDraft();render();wear();
 sync();
 /* ---------- photo character upload ---------- */

@@ -23,6 +23,26 @@
     "shirtBrown",
     "skirtKhaki"
    ]
+  },
+  "2026-12-06": {
+   "note": "",
+   "savedAt": 1796539157110,
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-06-mxbh0yfd.png",
+   "iw": 333,
+   "ih": 1000,
+   "items": []
   }
  },
  "deleted": {

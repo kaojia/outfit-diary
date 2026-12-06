@@ -222,7 +222,7 @@ dialog#setd::backdrop{background:#0006}
   <div class="srow"><button type="button" class="btn2" id="cSync">立刻同步</button><button type="button" class="btn2" id="cOut">清除 Token</button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-05k</p>
+  <p class="smut">版本 2026-12-06a</p>
 </form></dialog>
 <div class="savebar"><div class="in">
   <input id="note" maxlength="40" placeholder="備註（選填），例如：面試、約會" autocomplete="off">
@@ -465,7 +465,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.id&&draft.img){const s=new Set(draft.items||[]);s.has(d.id)?s.delete(d.id):s.add(d.id);draft.items=[...s];render()}
  else if(d.id){draft[cat]={id:d.id,c:ITEMS[d.id].c};wear();hop();render()}
  else if(d.mv){vm.setMonth(vm.getMonth()+ +d.mv);renderCal()}
- else if(d.d){if(log[d.d]){selDay=selDay===d.d?null:d.d;renderCal()}else{goto(d.d);setTab('dress')}}
+ else if(d.d){if(log[d.d]){selDay=selDay===d.d?null:d.d;if(selDay)goto(selDay);else{goto(ymd(new Date()))}renderCal()}else{goto(d.d);setTab('dress')}}
  else if(d.edit){goto(d.edit);setTab('dress')}
  else if(d.copy){const src=clean(log[d.copy]);const t=new Date();vm=new Date(t.getFullYear(),t.getMonth(),1);goto(ymd(t));for(const [c] of CATS)draft[c]=src[c];wear();setTab('dress');talk('今天也穿這套！記得按儲存喔')}
  else if(d.wear){const it=ITEMS[d.wear];const t=new Date();if(cur!==ymd(t)){vm=new Date(t.getFullYear(),t.getMonth(),1);goto(ymd(t))}delete draft.img;delete draft.items;draft[it.cat]={id:d.wear,c:it.c};cat=it.cat;wear();setTab('dress');talk('今天就穿它！')}

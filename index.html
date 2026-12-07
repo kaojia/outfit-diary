@@ -159,6 +159,8 @@ dialog#tagd::backdrop{background:#0006}
 .tnew{display:flex;gap:6px;align-items:center}.tnew input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 .tnew input[type=text]{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--ink);min-height:38px}
 .tnew select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg);color:var(--ink);min-height:38px}
+.cic{position:relative;display:inline-flex}.cic.gen::after{content:'✨';position:absolute;right:-4px;top:-6px;font-size:13px;animation:gpul 1.2s ease-in-out infinite}@keyframes gpul{50%{opacity:.3}}
+.mrow{display:flex;gap:8px;align-items:center}.mrow .ithumb,.mrow svg{width:40px;height:40px;flex:none}.mrow input{flex:1;min-width:0;min-height:38px!important;padding:6px 8px!important;font-size:15px!important}.mrow .btn2{min-height:38px;padding:4px 10px}
 .smut{margin:0;font-size:13px;color:var(--mut)}.sstat{margin:0;font-size:14px;min-height:1.4em}
 .taghint{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--acc)}
 .empty{color:var(--mut);font-size:15px;padding:14px 0}
@@ -235,9 +237,12 @@ dialog#tagd::backdrop{background:#0006}
   <label>AI 金鑰<input id="cAi" type="password" autocomplete="off" placeholder="sk-…"></label>
   <div class="srow"><button type="button" class="btn2 pri" id="cAiSave">儲存金鑰</button><button type="button" class="btn2" id="cAiClr">清除金鑰</button></div>
   <p class="sstat" id="cAiStat" role="status"></p>
+  <h2 style="font-size:17px;margin-top:6px">我新增的單品</h2>
+  <div id="mine" style="display:grid;gap:8px"></div>
+  <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-07a</p>
+  <p class="smut">版本 2026-12-07b</p>
 </form></dialog>
 <dialog id="tagd" aria-labelledby="tagT"><form method="dialog" class="setf">
   <h2 id="tagT">這套穿了哪些單品？</h2>
@@ -281,9 +286,15 @@ const TAGCATS=[['top','上衣'],['outer','外套'],['bottom','下身'],['shoes',
 const BSHAPE={top:TEE,outer:'M8 3L3 6v15h4v-9l1 9h3V7zM16 3l5 3v15h-4v-9l-1 9h-3V7z',bottom:'M6 3h12l1 18h-5l-2-11-2 11H5z',shoes:'M3 13c3 0 5-2 6-5h3c0 3 3 4 6 5 2 1 3 2 3 5H3z',bag:'M5 9h14l1 12H4zM8 9c0-6 8-6 8 0h-2c0-3.5-4-3.5-4 0z',acc:'M2 10h20v2h-1a4 4 0 0 1-8 0h-2a4 4 0 0 1-8 0H2z'};
 /* 自訂單品（AI 辨識新增）：存在這台裝置 + log.json 的 closet 欄位 */
 const CK='od:closet';let closet={};try{closet=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){}
-function applyCloset(){for(const id in closet){const v=closet[id];if(!/^c[\w]+$/.test(id)||!v||!BSHAPE[v.cat]||typeof v.name!=='string')continue;const ck='x_'+id;COLORS[ck]=['',/^#[0-9a-f]{6}$/i.test(v.hex||'')?v.hex:'#b9a99a'];ITEMS[id]={cat:v.cat,name:v.name.slice(0,20),c:ck,p:BSHAPE[v.cat],custom:1}}}
-const saveCloset=()=>{try{localStorage.setItem(CK,JSON.stringify(closet))}catch(e){}};
-applyCloset();
+const okIcon=s=>typeof s==='string'&&(/^gh:images\/items\/[\w.-]+$/.test(s)||/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<120000);
+/* 同類別同名稱的重複單品自動合併（留最早的那件），紀錄裡的標記會轉到留下的那件 */
+function dedupeCloset(){const keep={};let ch=false;const live=Object.entries(closet).filter(([,v])=>v&&!v.del).sort((a,b)=>(+a[1].t||0)-(+b[1].t||0)||(a[0]<b[0]?-1:1));
+ for(const [id,v] of live){const k=v.cat+'|'+String(v.name).replace(/\s/g,'');if(!keep[k]){keep[k]=id;continue}const kid=keep[k];if(!closet[kid].icon&&v.icon){closet[kid]={...closet[kid],icon:v.icon,t:Date.now()}}closet[id]={...v,del:1,to:kid,t:Date.now()};ch=true}
+ return ch}
+const alias=id=>{for(let i=0;i<5&&closet[id]&&closet[id].to;i++)id=closet[id].to;return id};
+function applyCloset(){const ded=dedupeCloset();for(const id in closet){const v=closet[id];if(!/^c[\w]+$/.test(id)||!v||!BSHAPE[v.cat]||typeof v.name!=='string')continue;if(v.del){if(ITEMS[id]&&ITEMS[id].custom)delete ITEMS[id];continue}const ck='x_'+id;COLORS[ck]=['',/^#[0-9a-f]{6}$/i.test(v.hex||'')?v.hex:'#b9a99a'];ITEMS[id]={cat:v.cat,name:v.name.slice(0,20),c:ck,p:BSHAPE[v.cat],custom:1,icon:okIcon(v.icon)?v.icon:''}}if(ded)saveCloset();return ded}
+function saveCloset(){try{localStorage.setItem(CK,JSON.stringify(closet))}catch(e){}}
+let closetDirty=applyCloset();
 const WD='日一二三四五六';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -295,7 +306,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const ok=(o,k)=>o[k]&&ITEMS[o[k].id]&&ITEMS[o[k].id].cat===k;
 const okImg=s=>typeof s==='string'&&(/^gh:images\/[\w.\/-]+$/.test(s)||/^\/_blob\/[\w.-]+$/.test(s)||/^https:\/\//.test(s)||/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<900000);
 const valid=o=>o&&typeof o==='object'&&['top','bottom'].every(k=>ok(o,k));
-const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;r.items=Array.isArray(o.items)?[...new Set(o.items.filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
+const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;r.items=Array.isArray(o.items)?[...new Set(o.items.map(alias).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
 
 let log={},cur=ymd(new Date()),draft=clone(DEF),cat='top',tab='dress',db=null,col=null,cloud=false;
 let vm=parse(cur);vm.setDate(1);
@@ -418,7 +429,8 @@ place();setTimeout(()=>{showTag()},3500);/* 2026-12-05: 人物固定在中間，
 
 /* ---------- UI ---------- */
 let icN=0;const ICONS=new Set(['shirtBlueStripe','shirtGreenStripe','shirtWhite','shirtSage','shirtBrown','tankBlue','teeBlack','teeWhite','shortsBlack','pantsBlack','jeans','skirtKhaki','pantsGrey','skirtDenim']);
-const icon=(id,c,st,u=++icN)=>ITEMS[id].cat==='hair'?`<img class="hthumb" src="pics/h-${id}.webp" alt="">`:ICONS.has(id)?`<img class="ithumb" src="pics/i-${id}.webp" alt="">`:`<svg viewBox="0 0 24 24" aria-hidden="true">${st?`<defs><pattern id="st-${id}-${u}" width="2.4" height="24" patternUnits="userSpaceOnUse"><rect width="2.4" height="24" fill="#fff"/><rect width="1.2" height="24" fill="${COLORS[c][1]}"/></pattern></defs>`:''}<path d="${ITEMS[id].p}" fill="${st?`url(#st-${id}-${u})`:COLORS[c][1]}" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></svg>`;
+const genQ=new Set();
+const icon=(id,c,st,u=++icN)=>ITEMS[id].icon?`<span class="cic${genQ.has(id)?' gen':''}"><img class="ithumb" src="${esc(imgSrc(ITEMS[id].icon))}" alt=""></span>`:ITEMS[id].custom&&genQ.has(id)?`<span class="cic gen">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ITEMS[id].p+'" fill="'+COLORS[c][1]+'" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></svg>'}</span>`:ITEMS[id].cat==='hair'?`<img class="hthumb" src="pics/h-${id}.webp" alt="">`:ICONS.has(id)?`<img class="ithumb" src="pics/i-${id}.webp" alt="">`:`<svg viewBox="0 0 24 24" aria-hidden="true">${st?`<defs><pattern id="st-${id}-${u}" width="2.4" height="24" patternUnits="userSpaceOnUse"><rect width="2.4" height="24" fill="#fff"/><rect width="1.2" height="24" fill="${COLORS[c][1]}"/></pattern></defs>`:''}<path d="${ITEMS[id].p}" fill="${st?`url(#st-${id}-${u})`:COLORS[c][1]}" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></svg>`;
 function renderDress(){
  const CL=draft.img?TAGCATS:CATS;if(!CL.some(([k])=>k===cat))cat='top';
  $('cats').innerHTML=CL.map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
@@ -542,14 +554,15 @@ const GH=(()=>{
   let r=await api(rp()+'/git/trees',{method:'POST',body:JSON.stringify({tree:Object.entries(files).map(([path,content])=>({path,mode:'100644',type:'blob',content}))})});if(!r.ok)await fail(r);const tree=await r.json();
   r=await api(rp()+'/git/commits',{method:'POST',body:JSON.stringify({message:'init: data branch',tree:tree.sha,parents:[]})});if(!r.ok)await fail(r);const cm=await r.json();
   r=await api(rp()+'/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+BR,sha:cm.sha})});if(!r.ok)await fail(r)}
- return {cfg,setCfg,ready,getJson,put,txt64,putImage,raw,local,check,initBranch};
+ async function putBlob(path,blob,msg){const bytes=new Uint8Array(await blob.arrayBuffer());await put(path,b64(bytes),msg,null);local[path]=URL.createObjectURL(blob);return 'gh:'+path}
+ return {cfg,setCfg,ready,getJson,put,txt64,putImage,putBlob,raw,local,check,initBranch};
 })();
 const imgSrc=s=>{if(s&&s.startsWith('gh:')){const p=s.slice(3);return GH.local[p]||GH.raw(p)}return s};
 let dirty=localStorage.getItem('od:dirty')==='1',syncing=false,syncMsg='',lastSync=+localStorage.getItem('od:last')||0,syncT=0;
 function syncText(){if(!GH.ready())return '紀錄存在這台裝置（到 ⚙︎ 設定 GitHub 就能同步）';if(syncMsg)return syncMsg;if(dirty)return navigator.onLine?'同步中…':'離線中，連線後會自動送出';return lastSync?'已同步到 GitHub':'紀錄存在這台裝置'}
 function markDirty(){dirty=true;localStorage.setItem('od:dirty','1');clearTimeout(syncT);syncT=setTimeout(sync,600);renderHead()}
 function mergeIn(remote){let changed=false;const rd=remote.days||{},rx=remote.deleted||{},rc=remote.closet||{};
- let cc=false;for(const id in rc){const v=rc[id];if(v&&(!closet[id]||(+v.t||0)>(+closet[id].t||0))){closet[id]=v;cc=true}}if(cc){applyCloset();saveCloset();changed=true}
+ let cc=false;for(const id in rc){const v=rc[id];if(v&&(!closet[id]||(+v.t||0)>(+closet[id].t||0))){closet[id]=v;cc=true}}if(cc){saveCloset();applyCloset();changed=true;for(const k in log)log[k]=clean(log[k])}
  for(const k in rx)if(!dels[k]||rx[k]>dels[k])dels[k]=rx[k];
  for(const k in rd){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!valid(rd[k]))continue;const r=clean(rd[k]);if(!log[k]||(r.savedAt||0)>(log[k].savedAt||0)){if(JSON.stringify(log[k])!==JSON.stringify(r)){log[k]=r;changed=true}}}
  for(const k in dels){if(log[k]&&(log[k].savedAt||0)<dels[k]){delete log[k];changed=true}else if(log[k])delete dels[k]}
@@ -557,7 +570,7 @@ function mergeIn(remote){let changed=false;const rd=remote.days||{},rx=remote.de
 async function migrateImgs(){for(const k in log){const o=log[k];if(o.img&&o.img.startsWith('data:')){const blob=await (await fetch(o.img)).blob();const ref=await GH.putImage(k,blob);o.img=ref;o.savedAt=(o.savedAt||0)+1;if(k===cur&&draft.img&&draft.img.startsWith('data:')){draft.img=ref;draft.savedAt=o.savedAt}dirty=true}}persist()}
 async function sync(){if(!GH.ready()||syncing)return;syncing=true;syncMsg='';
  try{await migrateImgs();for(let n=0;n<4;n++){const {data,sha}=await GH.getJson('data/log.json',{v:1,days:{},deleted:{}});
-   const changed=mergeIn(data);persist();
+   const changed=mergeIn(data)||closetDirty;closetDirty=false;persist();
    const out={v:1,days:log,deleted:dels,closet};const same=JSON.stringify({d:data.days||{},x:data.deleted||{},c:data.closet||{}})===JSON.stringify({d:log,x:dels,c:closet});
    if(changed&&!touched){const before=JSON.stringify(draft);if(log[cur]){pickDraft();if(JSON.stringify(draft)!==before)wear()}}
    if(same){dirty=false;break}
@@ -570,7 +583,7 @@ addEventListener('online',()=>{syncMsg='';sync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 /* settings dialog */
 const sd=$('setd');
-function fillSet(){$('cAi').value=AI.key()?'••••••••':'';$('cAiStat').textContent='';const c=GH.cfg();$('cOwner').value=c.owner;$('cRepo').value=c.repo;$('cToken').value=c.token?'••••••••':'';$('cStat').textContent=GH.ready()?syncText():'還沒有設定 Token';$('cInit').hidden=true}
+function fillSet(){renderMine();$('cAi').value=AI.key()?'••••••••':'';$('cAiStat').textContent='';const c=GH.cfg();$('cOwner').value=c.owner;$('cRepo').value=c.repo;$('cToken').value=c.token?'••••••••':'';$('cStat').textContent=GH.ready()?syncText():'還沒有設定 Token';$('cInit').hidden=true}
 $('gear').onclick=()=>{fillSet();sd.showModal()};
 $('cConn').onclick=async()=>{const c=GH.cfg();const tk=$('cToken').value.trim();GH.setCfg({owner:$('cOwner').value.trim()||c.owner,repo:$('cRepo').value.trim()||c.repo,token:tk&&!/^•+$/.test(tk)?tk:c.token});
  $('cStat').textContent='連線中…';try{const r=await GH.check();$('cStat').textContent=r.msg;$('cInit').hidden=!(r.ok&&!r.branch);if(r.ok&&r.branch){dirty=true;await sync();$('cStat').textContent='連線正常，'+syncText()}}catch(e){$('cStat').textContent=e.offline?'目前離線':'錯誤：'+e.message}};
@@ -631,7 +644,7 @@ const AI=(()=>{
  const key=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}').key||''}catch(e){return ''}};
  const setKey=k=>localStorage.setItem(K,JSON.stringify({key:k}));
  async function jpeg(src){const blob=src instanceof Blob?src:await (await fetch(src,{cache:'no-store'})).blob();const bmp=await createImageBitmap(blob);
-  const s=Math.min(1,1000/bmp.height),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88)}
+  const s=Math.min(1,1000/bmp.height),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return {url:c.toDataURL('image/jpeg',.88),canvas:c,blob}}
  function prompt(){
   const cat=Object.entries(ITEMS).filter(([,v])=>v.cat!=='hair'&&!v.none).map(([id,v])=>`- ${id}: ${label({id,c:v.c})} [${v.cat}]`).join('\n');
   return `圖片是一個Q版角色的全身穿搭圖。請辨識角色身上穿戴的單品，和下面的衣櫃目錄比對。
@@ -642,11 +655,12 @@ ${cat}
 規則：
 1. 目錄裡有、而且顏色和款式都相符的，把 id 放進 "items"。顏色或款式明顯不同就不要配對，改列在 "new"。
 2. 目錄裡沒有的衣物、鞋子、包包、配件（眼鏡、手錶、帽子、項鍊、髮飾等）放進 "new"。不要列髮型、耳機、手機等電子產品。
-3. "new" 每項是 {"cat": 類別, "name": 繁體中文名稱，含顏色，10 字內，例如「灰色寬版牛仔褲」, "hex": 主要顏色 "#rrggbb"}。
+3. "new" 每項是 {"cat": 類別, "name": 繁體中文名稱，含顏色，10 字內，例如「灰色寬版牛仔褲」, "hex": 主要顏色 "#rrggbb", "box": [左, 上, 右, 下]（這件單品在圖中的範圍，0～1000 的比例座標）}。
+   目錄裡已經有同一件（名稱寫法不同也算，例如「駝色短版外套」和「淺駝短袖開襟外套」）就一定要用目錄的 id，不要重複列在 new。
 4. 類別只能是：top（上衣、背心）、outer（外套、罩衫、開襟衫）、bottom（褲子、裙子）、shoes、bag、acc。
 5. 內搭和外套要分開列。
 
-只輸出 JSON：{"items": ["id", ...], "new": [{"cat": "...", "name": "...", "hex": "#..."}]}`}
+只輸出 JSON：{"items": ["id", ...], "new": [{"cat": "...", "name": "...", "hex": "#...", "box": [0,0,0,0]}]}`}
  async function openai(k,p,img){
   for(const model of ['gpt-5-mini','gpt-4.1-mini','gpt-4o-mini']){
    let r;try{r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},
@@ -663,13 +677,56 @@ ${cat}
   const j=await r.json();if(j.stop_reason==='refusal')throw new Error('AI 這次沒有回答，再試一次');
   return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}
  async function detect(src){const k=key();if(!k)throw Object.assign(new Error('nokey'),{nokey:true});
-  const img=await jpeg(src),p=prompt();const t=k.startsWith('sk-ant-')?await anthropic(k,p,img):await openai(k,p,img);
+  const J=await jpeg(src),img=J.url,p=prompt();const t=k.startsWith('sk-ant-')?await anthropic(k,p,img):await openai(k,p,img);
   const a=t.indexOf('{'),b=t.lastIndexOf('}');const j=JSON.parse(t.slice(a,b+1));
-  const items=[...new Set((j.items||[]).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))];
-  const nw=(j.new||[]).filter(n=>n&&BSHAPE[n.cat]&&typeof n.name==='string'&&n.name.trim()).slice(0,8).map(n=>({cat:n.cat,name:n.name.trim().slice(0,20),hex:/^#[0-9a-f]{6}$/i.test(n.hex||'')?n.hex:'#b9a99a'}));
-  return {items,nw}}
- return {key,setKey,detect};
+  const items=[...new Set((j.items||[]).map(alias).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))];
+  const nw=(j.new||[]).filter(n=>n&&BSHAPE[n.cat]&&typeof n.name==='string'&&n.name.trim()).slice(0,8).map(n=>({cat:n.cat,name:n.name.trim().slice(0,20),hex:/^#[0-9a-f]{6}$/i.test(n.hex||'')?n.hex:'#b9a99a',box:Array.isArray(n.box)&&n.box.length===4?n.box.map(Number):null}));
+  const nm=x=>x.replace(/\s/g,''),nw2=[];for(const n of nw){const hit=Object.keys(ITEMS).find(id=>ITEMS[id].custom&&ITEMS[id].cat===n.cat&&nm(ITEMS[id].name)===nm(n.name));if(hit){if(!items.includes(hit))items.push(hit)}else nw2.push(n)}
+  for(const n of nw2)n.crop=crop(J.canvas,n.box);
+  return {items,nw:nw2,blob:J.blob}}
+ function crop(c,b){try{if(!b||b.some(v=>!isFinite(v)))return '';let [x0,y0,x1,y1]=b.map(v=>Math.max(0,Math.min(1000,v)));if(x1-x0<20||y1-y0<20)return '';
+  const W=c.width,H=c.height;x0*=W/1000;x1*=W/1000;y0*=H/1000;y1*=H/1000;const side=Math.max(x1-x0,y1-y0)*1.08,cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const o=document.createElement('canvas');o.width=o.height=128;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,128,128);g.drawImage(c,cx-side/2,cy-side/2,side,side,0,0,128,128);
+  const u=o.toDataURL('image/webp',.8);return u.startsWith('data:image/webp')?u:o.toDataURL('image/jpeg',.82)}catch(e){return ''}}
+ /* 用 OpenAI 生圖，把新單品做成跟衣櫃一樣的 3D 小圖示 */
+ const IM=['gpt-image-2.5-sunburst','gpt-image-2.6-flare','gpt-image-2','gpt-image-1.5','gpt-image-1'];
+ const CATEN={top:'top',outer:'jacket / cardigan / outer layer',bottom:'bottom (pants or skirt)',shoes:'pair of shoes',bag:'bag',acc:'accessory'};
+ const REF={top:'shirtWhite',outer:'shirtWhite',bottom:'jeans',shoes:'skirtKhaki',bag:'skirtKhaki',acc:'skirtKhaki'};
+ const canGen=()=>{const k=key();return !!k&&!k.startsWith('sk-ant-')};
+ async function genIcon(it,charBlob){const k=key();
+  const ref=await (await fetch('pics/i-'+REF[it.cat]+'.webp')).blob();
+  const prompt=`Image 1 shows a character wearing an outfit. Make a product icon of ONLY this one item from her outfit: "${it.name}" (${CATEN[it.cat]}). Show the item by itself, front view, centered, filling most of the square — no person, no face, no hair, no skin, no hanger, no other clothes. Copy the item's real colour, fabric, pattern and details from image 1. Use exactly the same soft 3D render style, lighting, angle and framing as the clothing icon in image 2. Transparent background. No text.`;
+  let mi=+localStorage.getItem('od:imgModel')||0;const drop=new Set();
+  for(let n=0;n<10;n++){if(mi>=IM.length)throw new Error('這把金鑰沒有可用的生圖模型');
+   const fd=new FormData();fd.append('model',IM[mi]);fd.append('prompt',prompt);fd.append('image[]',charBlob,'character.'+(charBlob.type.split('/')[1]||'png'));fd.append('image[]',ref,'style.webp');
+   for(const [a,b] of [['size','1024x1024'],['quality','medium'],['background','transparent'],['output_format','png']])if(!drop.has(a))fd.append(a,b);
+   let r;try{r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+k},body:fd})}catch(e){throw Object.assign(new Error('offline'),{offline:true})}
+   const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.data&&j.data[0]){localStorage.setItem('od:imgModel',mi);const d=j.data[0];if(d.b64_json)return await (await fetch('data:image/png;base64,'+d.b64_json)).blob();if(d.url)return await (await fetch(d.url)).blob();throw new Error('回應裡沒有圖片')}
+   const e=j.error||{},param=e.param||'',msg=String(e.message||'');
+   if(param==='model'||/model/i.test(msg)&&/(exist|not found|support|access)/i.test(msg)){mi++;continue}
+   if(['size','quality','background','output_format'].includes(param)&&!drop.has(param)){drop.add(param);continue}
+   throw Object.assign(new Error(r.status+' '+msg),{status:r.status})}
+  throw new Error('重試太多次')}
+ return {key,setKey,detect,genIcon,canGen};
 })();
+/* 生成好的圖：裁掉透明邊、補成正方形 192px，存到 GitHub（images/items/）或裝置 */
+async function squareIcon(blob){const bmp=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const x=c.getContext('2d');x.drawImage(bmp,0,0);
+ const d=x.getImageData(0,0,c.width,c.height).data;let t=c.height,b=-1,l=c.width,r=-1;for(let y=0;y<c.height;y+=2)for(let xx=0;xx<c.width;xx+=2)if(d[(y*c.width+xx)*4+3]>16){if(y<t)t=y;if(y>b)b=y;if(xx<l)l=xx;if(xx>r)r=xx}
+ if(b<0){t=0;l=0;b=c.height-1;r=c.width-1}const w=r-l+1,h=b-t+1,side=Math.max(w,h)*1.04,o=document.createElement('canvas');o.width=o.height=192;
+ o.getContext('2d').drawImage(c,l,t,w,h,(192-192*w/side)/2,(192-192*h/side)/2,192*w/side,192*h/side);
+ let out=await new Promise(res=>o.toBlob(res,'image/webp',.88));if(!out||out.type!=='image/webp')out=await new Promise(res=>o.toBlob(res,'image/png'));return {blob:out,canvas:o}}
+const genWait=[];let genRun=0;
+function queueIcon(id,charSrc){if(!AI.canGen()||genQ.has(id)||!closet[id])return;genQ.add(id);genWait.push([id,charSrc]);pumpGen();renderLater()}
+function renderLater(){clearTimeout(renderLater.t);renderLater.t=setTimeout(()=>{render();if(sd.open)renderMine()},50)}
+async function pumpGen(){while(genRun<2&&genWait.length){const [id,src]=genWait.shift();genRun++;
+ (async()=>{try{const cb=src instanceof Blob?src:await (await fetch(src,{cache:'no-store'})).blob();const it=closet[id];if(!it||it.del)return;
+   const raw=await AI.genIcon(it,cb);const {blob,canvas}=await squareIcon(raw);let ref='';
+   if(GH.ready()){try{ref=await GH.putBlob(`images/items/${id}-${Date.now().toString(36)}.${blob.type==='image/png'?'png':'webp'}`,blob,'單品圖示 '+it.name)}catch(e){ref=''}}
+   if(!ref){ref=canvas.toDataURL('image/webp',.8);if(!ref.startsWith('data:image/webp'))ref=canvas.toDataURL('image/png')}
+   if(closet[id]&&!closet[id].del){closet[id]={...closet[id],icon:ref,gen:1,t:Date.now()};saveCloset();applyCloset();markDirty()}
+  }catch(err){console.error('icon',err);talk(err.status===401?'AI 金鑰無效，圖示沒做成':err.status===429||err.status===400&&/billing|quota|limit/i.test(err.message)?'生圖額度不夠，圖示先用裁切的':'有一件單品的圖示沒做成，可以到 ⚙︎ 再試一次')}
+  finally{genQ.delete(id);genRun--;renderLater();pumpGen()}})()}}
 const td=$('tagd');let tRes=null,tSel=null;
 function tRender(){const L=$('tList');if(!tRes){L.innerHTML='';return}
  const cn=Object.fromEntries(TAGCATS);
@@ -689,10 +746,20 @@ async function runDetect(src){
   for(const id of draft.items||[])if(ITEMS[id]&&!r.items.includes(id))r.items.push(id);
   tRender();$('tOk').disabled=false;$('tStat').textContent=r.items.length||r.nw.length?'確認一下，不對的點掉就好':'AI 沒認出單品，可以自己在衣櫃勾選';
  }catch(err){console.error('ai',err);$('tStat').textContent=err.offline?'目前離線，連線後再試':err.status===401?'AI 金鑰無效，請到 ⚙︎ 重新填':err.status===429?'AI 額度用完或太頻繁，稍後再試':'辨識失敗：'+err.message}}
-$('tOk').onclick=()=>{if(!tRes)return;const ids=[...tSel];let i=0;
- for(const n of tRes.nw){if(!n.on||!n.name.trim())continue;const id='c'+Date.now().toString(36)+(i++);closet[id]={cat:n.cat,name:n.name.trim().slice(0,20),hex:n.hex,t:Date.now()};ids.push(id)}
- if(i){applyCloset();saveCloset()}
- draft.items=[...new Set(ids)].filter(id=>ITEMS[id]);touched=true;td.close();wear();render();talk(i?`標好了，衣櫃多了 ${i} 件！記得按儲存喔`:'標好了！記得按儲存喔');if(i)markDirty()};
+$('tOk').onclick=()=>{if(!tRes)return;const ids=[...tSel],fresh=[];let i=0;
+ for(const n of tRes.nw){if(!n.on||!n.name.trim())continue;const id='c'+Date.now().toString(36)+(i++);closet[id]={cat:n.cat,name:n.name.trim().slice(0,20),hex:n.hex,t:Date.now(),...(n.crop?{icon:n.crop}:{})};ids.push(id);fresh.push(id)}
+ if(i){saveCloset();applyCloset();for(const id of fresh)queueIcon(id,tRes.blob)}
+ draft.items=[...new Set(ids)].filter(id=>ITEMS[id]);touched=true;td.close();wear();render();talk(i?`標好了，衣櫃多了 ${i} 件！${AI.canGen()?'正在幫它們做圖示 ✨':''}記得按儲存喔`:'標好了！記得按儲存喔');if(i)markDirty()};
+function srcFor(id){const ks=Object.keys(log).sort().reverse();for(const k of ks){const o=log[k];if(o.img&&(o.items||[]).includes(id)){const s=imgSrc(o.img);return s.startsWith('https://raw.githubusercontent.com/')?s+'?ai='+Date.now():s}}return null}
+let delArm=null;
+function renderMine(){const ids=Object.keys(ITEMS).filter(id=>ITEMS[id].custom);const cn=Object.fromEntries(TAGCATS);
+ $('mine').innerHTML=ids.length?ids.map(id=>`<div class="mrow">${icon(id,ITEMS[id].c)}<input data-mn="${id}" value="${esc(ITEMS[id].name)}" maxlength="20" aria-label="名稱"><small style="color:var(--mut)">${cn[ITEMS[id].cat]}</small>${AI.canGen()?`<button type="button" class="btn2" data-mg="${id}" ${genQ.has(id)?'disabled':''} aria-label="重新生成圖示">✨</button>`:''}<button type="button" class="btn2" data-md="${id}">${delArm===id?'確定刪除':'刪除'}</button></div>`).join(''):'<p class="smut">還沒有。上傳角色圖、用 AI 辨識後就會出現在這裡。</p>';
+ const need=ids.filter(id=>!ITEMS[id].icon||!closet[id].gen).filter(id=>!genQ.has(id)&&srcFor(id));
+ $('cGen').hidden=!AI.canGen()||!need.length;$('cGen').textContent=`✨ 幫 ${need.length} 件單品生成 3D 圖示`;$('cGen').onclick=()=>{for(const id of need)queueIcon(id,srcFor(id));$('cAiStat').textContent='生成中，每件約 30 秒～1 分鐘，可以先關掉這個視窗'}}
+$('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const d=b.dataset;
+ if(d.mg){const s=srcFor(d.mg);if(s)queueIcon(d.mg,s);else $('cAiStat').textContent='找不到有標記這件的角色圖'}
+ if(d.md){if(delArm!==d.md){delArm=d.md;renderMine();return}delArm=null;closet[d.md]={...closet[d.md],del:1,t:Date.now()};saveCloset();applyCloset();for(const k in log)log[k]=clean(log[k]);if(draft.items)draft.items=draft.items.filter(id=>ITEMS[id]);persist();markDirty();renderMine();render()}});
+$('mine').addEventListener('change',e=>{const id=e.target.dataset.mn;if(!id||!closet[id])return;const v=e.target.value.trim();if(!v)return;closet[id]={...closet[id],name:v.slice(0,20),t:Date.now()};saveCloset();applyCloset();markDirty();render()});
 $('pai').onclick=()=>{if(!draft.img)return;const s=imgSrc(draft.img);runDetect(s.startsWith('https://raw.githubusercontent.com/')?s+'?ai='+Date.now():s)};
 $('cAiSave').onclick=()=>{const v=$('cAi').value.trim();if(!v||/^•+$/.test(v)){$('cAiStat').textContent='請貼上金鑰';return}AI.setKey(v);$('cAi').value='••••••••';$('cAiStat').textContent='金鑰存好了';};
 $('cAiClr').onclick=()=>{localStorage.removeItem('od:ai');$('cAi').value='';$('cAiStat').textContent='已清除'};

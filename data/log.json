@@ -43,6 +43,26 @@
    "iw": 383,
    "ih": 1000,
    "items": []
+  },
+  "2026-12-07": {
+   "note": "",
+   "savedAt": 1796643362457,
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-07-mxd72g7i.png",
+   "iw": 325,
+   "ih": 1000,
+   "items": []
   }
  },
  "deleted": {

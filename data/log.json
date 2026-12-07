@@ -24,35 +24,6 @@
     "skirtKhaki"
    ]
   },
-  "2026-12-06": {
-   "note": "",
-   "savedAt": 1796651072377,
-   "top": {
-    "id": "tankBlue",
-    "c": "blue"
-   },
-   "bottom": {
-    "id": "jeans",
-    "c": "denim"
-   },
-   "hair": {
-    "id": "hairLong",
-    "c": "hair"
-   },
-   "img": "gh:images/days/2026-12-06-mxd726ax.png",
-   "iw": 383,
-   "ih": 1000,
-   "items": [
-    "tankBlue",
-    "cmxdbndxi0",
-    "cmxdbndxi1",
-    "cmxdbndxi2",
-    "cmxdbndxi3",
-    "cmxdbnr3p0",
-    "cmxdbnr3p1",
-    "cmxdbnr3q2"
-   ]
-  },
   "2026-12-07": {
    "note": "",
    "savedAt": 1796650999958,
@@ -77,7 +48,8 @@
   }
  },
  "deleted": {
-  "2026-12-04": 1796466423808
+  "2026-12-04": 1796466423808,
+  "2026-12-06": 1796651093247
  },
  "closet": {
   "cmxdbm0vt0": {

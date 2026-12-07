@@ -45,11 +45,26 @@
    "items": [
     "cmxdbm0vt0"
    ]
+  },
+  "2026-12-06": {
+   "note": "",
+   "savedAt": 1796651106999,
+   "top": {
+    "id": "shirtBrown",
+    "c": "brown"
+   },
+   "bottom": {
+    "id": "skirtKhaki",
+    "c": "khaki"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   }
   }
  },
  "deleted": {
-  "2026-12-04": 1796466423808,
-  "2026-12-06": 1796651093247
+  "2026-12-04": 1796466423808
  },
  "closet": {
   "cmxdbm0vt0": {

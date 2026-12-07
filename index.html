@@ -149,6 +149,16 @@ dialog#setd::backdrop{background:#0006}
 .setf label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .setf input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);min-height:44px}
 .srow{display:flex;gap:8px;flex-wrap:wrap}.srow .btn2{flex:1;text-align:center}.filebtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+dialog#tagd{border:0;border-radius:22px;padding:0;max-width:440px;width:calc(100% - 28px);max-height:calc(100% - 40px);background:var(--card);color:var(--ink)}
+dialog#tagd::backdrop{background:#0006}
+.tagb{display:flex;gap:12px;align-items:flex-start}.tagb>img{width:70px;max-height:220px;object-fit:contain;flex:none}
+.tagl{flex:1;display:grid;gap:8px;min-width:0}.tagl h3{margin:4px 0 0;font-size:14px;color:var(--mut);font-weight:600}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}.tchip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px;font:inherit;font-size:14px;min-height:36px;display:flex;gap:6px;align-items:center}
+.tchip[aria-pressed="true"]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.tchip i,.tnew i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003;flex:none}
+.tnew{display:flex;gap:6px;align-items:center}.tnew input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.tnew input[type=text]{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--ink);min-height:38px}
+.tnew select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg);color:var(--ink);min-height:38px}
 .smut{margin:0;font-size:13px;color:var(--mut)}.sstat{margin:0;font-size:14px;min-height:1.4em}
 .taghint{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--acc)}
 .empty{color:var(--mut);font-size:15px;padding:14px 0}
@@ -200,8 +210,8 @@ dialog#setd::backdrop{background:#0006}
       <button role="tab" aria-selected="false" data-tab="stats">統計</button>
     </div>
     <div id="v-dress">
-      <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
-      <p class="taghint" id="taghint" hidden>👇 勾選今天穿了目錄裡的哪些單品（可複選）</p><div class="rail" id="rail"></div>
+      <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="pai" type="button" hidden>✨ AI 辨識</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
+      <p class="taghint" id="taghint" hidden>👇 勾選今天穿了哪些單品（可複選），或按「✨ AI 辨識單品」自動勾</p><div class="rail" id="rail"></div>
       <p class="sum" id="sum"></p>
     </div>
     <div id="v-cal" hidden></div>
@@ -220,9 +230,20 @@ dialog#setd::backdrop{background:#0006}
   <div class="srow"><button type="button" class="btn2 pri" id="cConn">連線</button><button type="button" class="btn2" id="cInit" hidden>建立 data 分支</button></div>
   <p class="sstat" id="cStat" role="status"></p>
   <div class="srow"><button type="button" class="btn2" id="cSync">立刻同步</button><button type="button" class="btn2" id="cOut">清除 Token</button></div>
+  <h2 style="font-size:17px;margin-top:6px">AI 自動辨識單品</h2>
+  <p class="smut">上傳角色圖後，AI 會看圖幫你勾出穿了哪些單品。填 OpenAI 金鑰（sk-…）或 Anthropic 金鑰（sk-ant-…），只存在這台裝置。</p>
+  <label>AI 金鑰<input id="cAi" type="password" autocomplete="off" placeholder="sk-…"></label>
+  <div class="srow"><button type="button" class="btn2 pri" id="cAiSave">儲存金鑰</button><button type="button" class="btn2" id="cAiClr">清除金鑰</button></div>
+  <p class="sstat" id="cAiStat" role="status"></p>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-06a</p>
+  <p class="smut">版本 2026-12-07a</p>
+</form></dialog>
+<dialog id="tagd" aria-labelledby="tagT"><form method="dialog" class="setf">
+  <h2 id="tagT">這套穿了哪些單品？</h2>
+  <div class="tagb"><img id="tImg" alt=""><div class="tagl" id="tList"></div></div>
+  <p class="sstat" id="tStat" role="status"></p>
+  <div class="srow"><button type="button" class="btn2 pri" id="tOk" disabled>確定</button><button value="close" class="btn2">取消</button></div>
 </form></dialog>
 <div class="savebar"><div class="in">
   <input id="note" maxlength="40" placeholder="備註（選填），例如：面試、約會" autocomplete="off">
@@ -256,6 +277,13 @@ const ITEMS={
 };
 const COLORS={white:['白色','#f3f0e8'],black:['黑色','#2a2a2f'],lightblue:['淺藍','#a9c8ea'],green:['綠色','#5f9a6a'],blue:['藍色','#3d6fb8'],denim:['','#4f74a8'],hair:['','#3a2a22'],sage:['莫蘭迪綠','#9eac92'],brown:['咖啡色','#7b5a43'],khaki:['卡其色','#cbb9a0'],grey:['灰色','#8a8d93']};
 const DEF={top:{id:'teeWhite',c:'white'},bottom:{id:'jeans',c:'denim'},hair:{id:'curlyMid',c:'hair'}};
+const TAGCATS=[['top','上衣'],['outer','外套'],['bottom','下身'],['shoes','鞋子'],['bag','包包'],['acc','配件']];
+const BSHAPE={top:TEE,outer:'M8 3L3 6v15h4v-9l1 9h3V7zM16 3l5 3v15h-4v-9l-1 9h-3V7z',bottom:'M6 3h12l1 18h-5l-2-11-2 11H5z',shoes:'M3 13c3 0 5-2 6-5h3c0 3 3 4 6 5 2 1 3 2 3 5H3z',bag:'M5 9h14l1 12H4zM8 9c0-6 8-6 8 0h-2c0-3.5-4-3.5-4 0z',acc:'M2 10h20v2h-1a4 4 0 0 1-8 0h-2a4 4 0 0 1-8 0H2z'};
+/* 自訂單品（AI 辨識新增）：存在這台裝置 + log.json 的 closet 欄位 */
+const CK='od:closet';let closet={};try{closet=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){}
+function applyCloset(){for(const id in closet){const v=closet[id];if(!/^c[\w]+$/.test(id)||!v||!BSHAPE[v.cat]||typeof v.name!=='string')continue;const ck='x_'+id;COLORS[ck]=['',/^#[0-9a-f]{6}$/i.test(v.hex||'')?v.hex:'#b9a99a'];ITEMS[id]={cat:v.cat,name:v.name.slice(0,20),c:ck,p:BSHAPE[v.cat],custom:1}}}
+const saveCloset=()=>{try{localStorage.setItem(CK,JSON.stringify(closet))}catch(e){}};
+applyCloset();
 const WD='日一二三四五六';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -267,7 +295,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const ok=(o,k)=>o[k]&&ITEMS[o[k].id]&&ITEMS[o[k].id].cat===k;
 const okImg=s=>typeof s==='string'&&(/^gh:images\/[\w.\/-]+$/.test(s)||/^\/_blob\/[\w.-]+$/.test(s)||/^https:\/\//.test(s)||/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<900000);
 const valid=o=>o&&typeof o==='object'&&['top','bottom'].every(k=>ok(o,k));
-const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;r.items=Array.isArray(o.items)?[...new Set(o.items.filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,8):[]}return r};
+const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;r.items=Array.isArray(o.items)?[...new Set(o.items.filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
 
 let log={},cur=ymd(new Date()),draft=clone(DEF),cat='top',tab='dress',db=null,col=null,cloud=false;
 let vm=parse(cur);vm.setDate(1);
@@ -392,10 +420,10 @@ place();setTimeout(()=>{showTag()},3500);/* 2026-12-05: 人物固定在中間，
 let icN=0;const ICONS=new Set(['shirtBlueStripe','shirtGreenStripe','shirtWhite','shirtSage','shirtBrown','tankBlue','teeBlack','teeWhite','shortsBlack','pantsBlack','jeans','skirtKhaki','pantsGrey','skirtDenim']);
 const icon=(id,c,st,u=++icN)=>ITEMS[id].cat==='hair'?`<img class="hthumb" src="pics/h-${id}.webp" alt="">`:ICONS.has(id)?`<img class="ithumb" src="pics/i-${id}.webp" alt="">`:`<svg viewBox="0 0 24 24" aria-hidden="true">${st?`<defs><pattern id="st-${id}-${u}" width="2.4" height="24" patternUnits="userSpaceOnUse"><rect width="2.4" height="24" fill="#fff"/><rect width="1.2" height="24" fill="${COLORS[c][1]}"/></pattern></defs>`:''}<path d="${ITEMS[id].p}" fill="${st?`url(#st-${id}-${u})`:COLORS[c][1]}" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></svg>`;
 function renderDress(){
- if(draft.img&&cat==='hair')cat='top';
- $('cats').innerHTML=CATS.filter(([k])=>!draft.img||k!=='hair').map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
- $('rail').innerHTML=Object.entries(ITEMS).filter(([,v])=>v.cat===cat).map(([id,v])=>`<button class="item${v.none?' none':''}" data-id="${id}" aria-pressed="${draft.img?(draft.items||[]).includes(id):draft[cat].id===id}">${icon(id,v.c,v.stripe)}<span>${label({id,c:v.c})}</span></button>`).join('');
- $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：可以勾選今天穿了目錄裡的哪些單品，統計會算進去（可複選，不想勾也沒關係）'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;$('taghint').hidden=!draft.img;
+ const CL=draft.img?TAGCATS:CATS;if(!CL.some(([k])=>k===cat))cat='top';
+ $('cats').innerHTML=CL.map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
+ $('rail').innerHTML=Object.entries(ITEMS).filter(([,v])=>v.cat===cat&&(draft.img||!v.custom)).map(([id,v])=>`<button class="item${v.none?' none':''}" data-id="${id}" aria-pressed="${draft.img?(draft.items||[]).includes(id):draft[cat].id===id}">${icon(id,v.c,v.stripe)}<span>${label({id,c:v.c})}</span></button>`).join('');
+ $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：還沒標記單品。按「✨ AI 辨識單品」自動勾選，或自己在上面點選'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;$('pai').hidden=!draft.img;$('taghint').hidden=!draft.img;
 }
 function renderHead(){
  const d=parse(cur),t=ymd(new Date());
@@ -451,7 +479,7 @@ function renderStats(){
  h+=`<div class="big"><div><b>${days.length}</b><span>記錄天數</span></div><div><b>${combos.length}</b><span>不同的搭配</span></div>${photoDays?`<div><b>${photoDays}</b><span>照片紀錄</span></div>`:''}<div><b>${Math.round(used/wardrobe.length*100)}%</b><span>衣櫃使用率</span></div></div>`;
  if(unworn.length&&unworn[0][1]>=7)h+=`<div class="tip">💡 ${label({id:unworn[0][0],c:ITEMS[unworn[0][0]].c})}${unworn[0][1]===Infinity?'還沒穿過':'已經 '+unworn[0][1]+' 天沒穿了'}，要不要明天穿它？</div>`;
  if(combos.length)h+=`<h3>最常穿的搭配</h3><div class="combos">`+combos.slice(0,6).map(c=>`<div class="combo">${thumb(c.o,'')}<b>${c.n} 次</b>${esc(label(c.o.top))}<br>${esc(label(c.o.bottom))}</div>`).join('')+'</div>';
- h+=`<h3>上衣</h3>`+bars(cnt,'top')+`<h3>下身</h3>`+bars(cnt,'bottom')+(Object.keys(hair).length?`<h3>髮型</h3>`+bars(hair):'');
+ h+=TAGCATS.map(([k,n])=>{const b=bars(cnt,k);return b||k==='top'||k==='bottom'?`<h3>${n}</h3>`+b:''}).join('')+(Object.keys(hair).length?`<h3>髮型</h3>`+bars(hair):'');
  if(unworn.length)h+=`<h3>好久沒穿</h3>`+unworn.map(([id,d])=>`<div class="row2"><span>${label({id,c:ITEMS[id].c})}<br><small style="color:var(--mut)">${d===Infinity?'還沒穿過':d+' 天前'}</small></span><button class="btn2" data-wear="${id}">今天穿它</button></div>`).join('');
  $('v-stats').innerHTML=h;
 }
@@ -467,7 +495,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.mv){vm.setMonth(vm.getMonth()+ +d.mv);renderCal()}
  else if(d.d){if(log[d.d]){selDay=selDay===d.d?null:d.d;if(selDay)goto(selDay);else{goto(ymd(new Date()))}renderCal()}else{goto(d.d);setTab('dress')}}
  else if(d.edit){goto(d.edit);setTab('dress')}
- else if(d.copy){const src=clean(log[d.copy]);const t=new Date();vm=new Date(t.getFullYear(),t.getMonth(),1);goto(ymd(t));for(const [c] of CATS)draft[c]=src[c];wear();setTab('dress');talk('今天也穿這套！記得按儲存喔')}
+ else if(d.copy){const src=clean(log[d.copy]);const t=new Date();vm=new Date(t.getFullYear(),t.getMonth(),1);goto(ymd(t));for(const [c] of CATS)draft[c]=src[c];delete draft.img;delete draft.items;if(src.img){draft.img=src.img;draft.iw=src.iw;draft.ih=src.ih;draft.items=[...src.items]}wear();setTab('dress');talk('今天也穿這套！記得按儲存喔')}
+ else if(d.wear&&ITEMS[d.wear].custom){const t=new Date();if(cur!==ymd(t)){vm=new Date(t.getFullYear(),t.getMonth(),1);goto(ymd(t))}setTab('dress');talk('今天就穿'+label({id:d.wear,c:ITEMS[d.wear].c})+'！上傳角色圖時記得標記它')}
  else if(d.wear){const it=ITEMS[d.wear];const t=new Date();if(cur!==ymd(t)){vm=new Date(t.getFullYear(),t.getMonth(),1);goto(ymd(t))}delete draft.img;delete draft.items;draft[it.cat]={id:d.wear,c:it.c};cat=it.cat;wear();setTab('dress');talk('今天就穿它！')}
  else if(d.per){per=d.per;renderStats()}
 });
@@ -519,7 +548,8 @@ const imgSrc=s=>{if(s&&s.startsWith('gh:')){const p=s.slice(3);return GH.local[p
 let dirty=localStorage.getItem('od:dirty')==='1',syncing=false,syncMsg='',lastSync=+localStorage.getItem('od:last')||0,syncT=0;
 function syncText(){if(!GH.ready())return '紀錄存在這台裝置（到 ⚙︎ 設定 GitHub 就能同步）';if(syncMsg)return syncMsg;if(dirty)return navigator.onLine?'同步中…':'離線中，連線後會自動送出';return lastSync?'已同步到 GitHub':'紀錄存在這台裝置'}
 function markDirty(){dirty=true;localStorage.setItem('od:dirty','1');clearTimeout(syncT);syncT=setTimeout(sync,600);renderHead()}
-function mergeIn(remote){let changed=false;const rd=remote.days||{},rx=remote.deleted||{};
+function mergeIn(remote){let changed=false;const rd=remote.days||{},rx=remote.deleted||{},rc=remote.closet||{};
+ let cc=false;for(const id in rc){const v=rc[id];if(v&&(!closet[id]||(+v.t||0)>(+closet[id].t||0))){closet[id]=v;cc=true}}if(cc){applyCloset();saveCloset();changed=true}
  for(const k in rx)if(!dels[k]||rx[k]>dels[k])dels[k]=rx[k];
  for(const k in rd){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!valid(rd[k]))continue;const r=clean(rd[k]);if(!log[k]||(r.savedAt||0)>(log[k].savedAt||0)){if(JSON.stringify(log[k])!==JSON.stringify(r)){log[k]=r;changed=true}}}
  for(const k in dels){if(log[k]&&(log[k].savedAt||0)<dels[k]){delete log[k];changed=true}else if(log[k])delete dels[k]}
@@ -528,7 +558,7 @@ async function migrateImgs(){for(const k in log){const o=log[k];if(o.img&&o.img.
 async function sync(){if(!GH.ready()||syncing)return;syncing=true;syncMsg='';
  try{await migrateImgs();for(let n=0;n<4;n++){const {data,sha}=await GH.getJson('data/log.json',{v:1,days:{},deleted:{}});
    const changed=mergeIn(data);persist();
-   const out={v:1,days:log,deleted:dels};const same=JSON.stringify({d:data.days||{},x:data.deleted||{}})===JSON.stringify({d:log,x:dels});
+   const out={v:1,days:log,deleted:dels,closet};const same=JSON.stringify({d:data.days||{},x:data.deleted||{},c:data.closet||{}})===JSON.stringify({d:log,x:dels,c:closet});
    if(changed&&!touched){const before=JSON.stringify(draft);if(log[cur]){pickDraft();if(JSON.stringify(draft)!==before)wear()}}
    if(same){dirty=false;break}
    try{await GH.put('data/log.json',GH.txt64(JSON.stringify(out,null,1)+'\n'),'穿搭紀錄 '+ymd(new Date()),sha);dirty=false;break}
@@ -540,15 +570,15 @@ addEventListener('online',()=>{syncMsg='';sync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 /* settings dialog */
 const sd=$('setd');
-function fillSet(){const c=GH.cfg();$('cOwner').value=c.owner;$('cRepo').value=c.repo;$('cToken').value=c.token?'••••••••':'';$('cStat').textContent=GH.ready()?syncText():'還沒有設定 Token';$('cInit').hidden=true}
+function fillSet(){$('cAi').value=AI.key()?'••••••••':'';$('cAiStat').textContent='';const c=GH.cfg();$('cOwner').value=c.owner;$('cRepo').value=c.repo;$('cToken').value=c.token?'••••••••':'';$('cStat').textContent=GH.ready()?syncText():'還沒有設定 Token';$('cInit').hidden=true}
 $('gear').onclick=()=>{fillSet();sd.showModal()};
 $('cConn').onclick=async()=>{const c=GH.cfg();const tk=$('cToken').value.trim();GH.setCfg({owner:$('cOwner').value.trim()||c.owner,repo:$('cRepo').value.trim()||c.repo,token:tk&&!/^•+$/.test(tk)?tk:c.token});
  $('cStat').textContent='連線中…';try{const r=await GH.check();$('cStat').textContent=r.msg;$('cInit').hidden=!(r.ok&&!r.branch);if(r.ok&&r.branch){dirty=true;await sync();$('cStat').textContent='連線正常，'+syncText()}}catch(e){$('cStat').textContent=e.offline?'目前離線':'錯誤：'+e.message}};
 $('cInit').onclick=async()=>{$('cStat').textContent='建立中…';try{await GH.initBranch();$('cInit').hidden=true;dirty=true;await sync();$('cStat').textContent='data 分支建立好了，'+syncText()}catch(e){$('cStat').textContent='建立失敗：'+e.message}};
 $('cSync').onclick=async()=>{$('cStat').textContent='同步中…';dirty=true;await sync();$('cStat').textContent=syncText()};
 $('cOut').onclick=()=>{const c=GH.cfg();GH.setCfg({...c,token:''});fillSet();render()};
-$('cExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,days:log,deleted:dels},null,1)],{type:'application/json'}));a.download='outfit-diary-'+ymd(new Date())+'.json';a.click()};
-$('cImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const days=j.days||j;let n=0;for(const k in days)if(/^\d{4}-\d\d-\d\d$/.test(k)&&valid(days[k])){const r=clean(days[k]);if(!log[k]||(r.savedAt||0)>=(log[k].savedAt||0)){log[k]=r;n++}}persist();markDirty();pickDraft();wear();render();$('cStat').textContent='匯入了 '+n+' 天'}catch(err){$('cStat').textContent='這個檔案讀不出來'}};
+$('cExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,days:log,deleted:dels,closet},null,1)],{type:'application/json'}));a.download='outfit-diary-'+ymd(new Date())+'.json';a.click()};
+$('cImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.closet&&typeof j.closet==='object'){for(const id in j.closet)if(!closet[id])closet[id]=j.closet[id];applyCloset();saveCloset()}const days=j.days||j;let n=0;for(const k in days)if(/^\d{4}-\d\d-\d\d$/.test(k)&&valid(days[k])){const r=clean(days[k]);if(!log[k]||(r.savedAt||0)>=(log[k].savedAt||0)){log[k]=r;n++}}persist();markDirty();pickDraft();wear();render();$('cStat').textContent='匯入了 '+n+' 天'}catch(err){$('cStat').textContent='這個檔案讀不出來'}};
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!navigator.serviceWorker.controller)return;reloaded=true;location.reload()})}
 pickDraft();render();wear();
 sync();
@@ -585,13 +615,87 @@ $('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target
  const btn=$('pup');btn.disabled=true;btn.textContent='處理中…';
  try{
   let url=null,w,hh;
-  if(GH.ready()){try{const p=await prepImg(f,1000,.85);url=await GH.putImage(cur,p.blob);w=p.w;hh=p.h}catch(err){url=null}}
-  if(!url){const p=await prepImg(f,480,.78);url=p.canvas.toDataURL('image/webp',.78);w=p.w;hh=p.h;if(url.length>=900000)throw new Error('big')}
-  draft.img=url;draft.iw=w;draft.ih=hh;draft.items=draft.items||[];wear();render();talk('好可愛！記得按儲存喔');
+  let src=null;
+  if(GH.ready()){try{const p=await prepImg(f,1000,.85);src=p.blob;url=await GH.putImage(cur,p.blob);w=p.w;hh=p.h}catch(err){url=null}}
+  if(!url){const p=await prepImg(f,480,.78);src=p.blob;url=p.canvas.toDataURL('image/webp',.78);w=p.w;hh=p.h;if(url.length>=900000)throw new Error('big')}
+  draft.img=url;draft.iw=w;draft.ih=hh;draft.items=[];wear();render();
+  if(AI.key())runDetect(src);else talk('好可愛！到 ⚙︎ 填 AI 金鑰，就能自動辨識單品');
  }catch(err){console.error('upl',err);talk('這張圖讀不進來，換一張試試')}
  btn.disabled=false;btn.textContent='📷 上傳角色圖';
 };
 
+
+/* ---------- AI 自動辨識單品 ---------- */
+const AI=(()=>{
+ const K='od:ai';
+ const key=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}').key||''}catch(e){return ''}};
+ const setKey=k=>localStorage.setItem(K,JSON.stringify({key:k}));
+ async function jpeg(src){const blob=src instanceof Blob?src:await (await fetch(src,{cache:'no-store'})).blob();const bmp=await createImageBitmap(blob);
+  const s=Math.min(1,1000/bmp.height),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88)}
+ function prompt(){
+  const cat=Object.entries(ITEMS).filter(([,v])=>v.cat!=='hair'&&!v.none).map(([id,v])=>`- ${id}: ${label({id,c:v.c})} [${v.cat}]`).join('\n');
+  return `圖片是一個Q版角色的全身穿搭圖。請辨識角色身上穿戴的單品，和下面的衣櫃目錄比對。
+
+衣櫃目錄（id: 名稱 [類別]）：
+${cat}
+
+規則：
+1. 目錄裡有、而且顏色和款式都相符的，把 id 放進 "items"。顏色或款式明顯不同就不要配對，改列在 "new"。
+2. 目錄裡沒有的衣物、鞋子、包包、配件（眼鏡、手錶、帽子、項鍊、髮飾等）放進 "new"。不要列髮型、耳機、手機等電子產品。
+3. "new" 每項是 {"cat": 類別, "name": 繁體中文名稱，含顏色，10 字內，例如「灰色寬版牛仔褲」, "hex": 主要顏色 "#rrggbb"}。
+4. 類別只能是：top（上衣、背心）、outer（外套、罩衫、開襟衫）、bottom（褲子、裙子）、shoes、bag、acc。
+5. 內搭和外套要分開列。
+
+只輸出 JSON：{"items": ["id", ...], "new": [{"cat": "...", "name": "...", "hex": "#..."}]}`}
+ async function openai(k,p,img){
+  for(const model of ['gpt-5-mini','gpt-4.1-mini','gpt-4o-mini']){
+   let r;try{r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},
+    body:JSON.stringify({model,response_format:{type:'json_object'},...(model.startsWith('gpt-5')?{reasoning_effort:'minimal'}:{}),messages:[{role:'user',content:[{type:'text',text:p},{type:'image_url',image_url:{url:img}}]}]})})}catch(e){throw Object.assign(new Error('offline'),{offline:true})}
+   if(r.ok){const j=await r.json();return j.choices[0].message.content||''}
+   let m='';try{m=((await r.json()).error||{}).message||''}catch(e){}
+   if((r.status===404||r.status===400||r.status===403)&&/model/i.test(m))continue;
+   throw Object.assign(new Error(r.status+' '+m),{status:r.status})}
+  throw new Error('這把金鑰沒有可用的看圖模型')}
+ async function anthropic(k,p,img){
+  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:'low'},fallbacks:'default',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:p}]}]})})}catch(e){throw Object.assign(new Error('offline'),{offline:true})}
+  if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(e){}throw Object.assign(new Error(r.status+' '+m),{status:r.status})}
+  const j=await r.json();if(j.stop_reason==='refusal')throw new Error('AI 這次沒有回答，再試一次');
+  return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}
+ async function detect(src){const k=key();if(!k)throw Object.assign(new Error('nokey'),{nokey:true});
+  const img=await jpeg(src),p=prompt();const t=k.startsWith('sk-ant-')?await anthropic(k,p,img):await openai(k,p,img);
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');const j=JSON.parse(t.slice(a,b+1));
+  const items=[...new Set((j.items||[]).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))];
+  const nw=(j.new||[]).filter(n=>n&&BSHAPE[n.cat]&&typeof n.name==='string'&&n.name.trim()).slice(0,8).map(n=>({cat:n.cat,name:n.name.trim().slice(0,20),hex:/^#[0-9a-f]{6}$/i.test(n.hex||'')?n.hex:'#b9a99a'}));
+  return {items,nw}}
+ return {key,setKey,detect};
+})();
+const td=$('tagd');let tRes=null,tSel=null;
+function tRender(){const L=$('tList');if(!tRes){L.innerHTML='';return}
+ const cn=Object.fromEntries(TAGCATS);
+ let h='<h3>衣櫃裡有的</h3>';
+ h+=tRes.items.length?'<div class="tchips">'+tRes.items.map(id=>`<button type="button" class="tchip" data-tg="${id}" aria-pressed="${tSel.has(id)}"><i style="background:${COLORS[ITEMS[id].c][1]}"></i>${esc(label({id,c:ITEMS[id].c}))}</button>`).join('')+'</div>':'<p class="smut">沒有找到衣櫃裡的單品</p>';
+ if(tRes.nw.length)h+='<h3>衣櫃裡沒有的（勾選就加入衣櫃）</h3>'+tRes.nw.map((n,i)=>`<div class="tnew"><input type="checkbox" data-nc="${i}" ${n.on?'checked':''} aria-label="加入衣櫃"><i style="background:${n.hex}"></i><input type="text" data-nn="${i}" value="${esc(n.name)}" maxlength="20" aria-label="名稱"><select data-ns="${i}" aria-label="類別">${TAGCATS.map(([k,v])=>`<option value="${k}" ${k===n.cat?'selected':''}>${v}</option>`).join('')}</select></div>`).join('');
+ L.innerHTML=h}
+$('tList').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;e.preventDefault();const id=b.dataset.tg;tSel.has(id)?tSel.delete(id):tSel.add(id);b.setAttribute('aria-pressed',tSel.has(id))});
+$('tList').addEventListener('input',e=>{const d=e.target.dataset;if(!tRes)return;if(d.nc)tRes.nw[d.nc].on=e.target.checked;if(d.nn)tRes.nw[d.nn].name=e.target.value;if(d.ns)tRes.nw[d.ns].cat=e.target.value});
+async function runDetect(src){
+ if(!AI.key()){fillSet();sd.showModal();$('cAiStat').textContent='先填 AI 金鑰，才能自動辨識單品';return}
+ tRes=null;tSel=new Set();tRender();$('tOk').disabled=true;$('tStat').textContent='✨ AI 正在看這套穿搭…（約 5～20 秒）';
+ $('tImg').src=src instanceof Blob?URL.createObjectURL(src):src;if(!td.open)td.showModal();
+ const day=cur;
+ try{const r=await AI.detect(src);if(cur!==day){td.close();return}
+  r.nw.forEach(n=>n.on=true);tRes=r;tSel=new Set([...(draft.items||[]).filter(id=>ITEMS[id]),...r.items]);
+  for(const id of draft.items||[])if(ITEMS[id]&&!r.items.includes(id))r.items.push(id);
+  tRender();$('tOk').disabled=false;$('tStat').textContent=r.items.length||r.nw.length?'確認一下，不對的點掉就好':'AI 沒認出單品，可以自己在衣櫃勾選';
+ }catch(err){console.error('ai',err);$('tStat').textContent=err.offline?'目前離線，連線後再試':err.status===401?'AI 金鑰無效，請到 ⚙︎ 重新填':err.status===429?'AI 額度用完或太頻繁，稍後再試':'辨識失敗：'+err.message}}
+$('tOk').onclick=()=>{if(!tRes)return;const ids=[...tSel];let i=0;
+ for(const n of tRes.nw){if(!n.on||!n.name.trim())continue;const id='c'+Date.now().toString(36)+(i++);closet[id]={cat:n.cat,name:n.name.trim().slice(0,20),hex:n.hex,t:Date.now()};ids.push(id)}
+ if(i){applyCloset();saveCloset()}
+ draft.items=[...new Set(ids)].filter(id=>ITEMS[id]);touched=true;td.close();wear();render();talk(i?`標好了，衣櫃多了 ${i} 件！記得按儲存喔`:'標好了！記得按儲存喔');if(i)markDirty()};
+$('pai').onclick=()=>{if(!draft.img)return;const s=imgSrc(draft.img);runDetect(s.startsWith('https://raw.githubusercontent.com/')?s+'?ai='+Date.now():s)};
+$('cAiSave').onclick=()=>{const v=$('cAi').value.trim();if(!v||/^•+$/.test(v)){$('cAiStat').textContent='請貼上金鑰';return}AI.setKey(v);$('cAi').value='••••••••';$('cAiStat').textContent='金鑰存好了';};
+$('cAiClr').onclick=()=>{localStorage.removeItem('od:ai');$('cAi').value='';$('cAiStat').textContent='已清除'};
 
 }
 </script>

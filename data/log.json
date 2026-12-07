@@ -5,12 +5,12 @@
    "note": "21-30度",
    "savedAt": 1796469096460,
    "top": {
-    "id": "teeWhite",
-    "c": "white"
+    "id": "shirtBrown",
+    "c": "brown"
    },
    "bottom": {
-    "id": "jeans",
-    "c": "denim"
+    "id": "skirtKhaki",
+    "c": "khaki"
    },
    "hair": {
     "id": "hairLong",
@@ -67,5 +67,6 @@
  },
  "deleted": {
   "2026-12-04": 1796466423808
- }
+ },
+ "closet": {}
 }

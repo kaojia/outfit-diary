@@ -48,7 +48,7 @@
   },
   "2026-12-06": {
    "note": "",
-   "savedAt": 1796651106999,
+   "savedAt": 1796651116852,
    "top": {
     "id": "shirtBrown",
     "c": "brown"
@@ -60,7 +60,16 @@
    "hair": {
     "id": "hairLong",
     "c": "hair"
-   }
+   },
+   "img": "gh:images/days/2026-12-06-mxdbohoj.png",
+   "iw": 383,
+   "ih": 1000,
+   "items": [
+    "cmxdbnr3p1",
+    "cmxdbop4w0",
+    "cmxdbop4w1",
+    "cmxdbop4w2"
+   ]
   }
  },
  "deleted": {
@@ -132,6 +141,12 @@
    "name": "黑色短版背心",
    "hex": "#000000",
    "t": 1796651115584
+  },
+  "cmxdbpjwi0": {
+   "cat": "bottom",
+   "name": "深藍寬鬆長褲",
+   "hex": "#3a3a3a",
+   "t": 1796651155458
   }
  }
 }

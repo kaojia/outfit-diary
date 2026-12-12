@@ -69,26 +69,11 @@
     "cmxdbop4w0",
     "cmxdbm0vt0"
    ]
-  },
-  "2026-12-14": {
-   "note": "",
-   "savedAt": 1797055003780,
-   "top": {
-    "id": "teeWhite",
-    "c": "white"
-   },
-   "bottom": {
-    "id": "jeans",
-    "c": "denim"
-   },
-   "hair": {
-    "id": "hairLong",
-    "c": "hair"
-   }
   }
  },
  "deleted": {
-  "2026-12-04": 1796466423808
+  "2026-12-04": 1796466423808,
+  "2026-12-14": 1797055010631
  },
  "closet": {
   "cmxdbm0vt0": {

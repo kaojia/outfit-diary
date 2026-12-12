@@ -69,6 +69,32 @@
     "cmxdbop4w0",
     "cmxdbm0vt0"
    ]
+  },
+  "2026-12-12": {
+   "note": "",
+   "savedAt": 1797055068144,
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-12-mxk06teh.png",
+   "iw": 140,
+   "ih": 480,
+   "items": [
+    "cmxk042xr0",
+    "cmxk042xr2",
+    "cmxk042xr3",
+    "cmxk042xr4",
+    "cmxk042xr5"
+   ]
   }
  },
  "deleted": {

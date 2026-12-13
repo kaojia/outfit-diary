@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="穿搭日記">
@@ -37,9 +37,9 @@ h1{font-size:20px;font-weight:900;margin:0;flex:1;letter-spacing:.02em}
 .dlabel small{color:var(--mut);font-size:13px}
 .main{display:grid;gap:14px;padding:0 14px}
 .stage{position:relative;height:min(56vh,560px);min-height:320px;border-radius:28px;overflow:hidden;
- background:radial-gradient(120% 70% at 50% 100%,var(--stage2) 0 32%,transparent 33%),radial-gradient(90% 80% at 50% 30%,#fff3 0,transparent 60%),var(--stage);touch-action:none}
+ background:radial-gradient(120% 70% at 50% 100%,var(--stage2) 0 32%,transparent 33%),radial-gradient(90% 80% at 50% 30%,#fff3 0,transparent 60%),var(--stage);touch-action:manipulation}
 .floor{position:absolute;left:-10%;right:-10%;bottom:-30%;height:58%;border-radius:50%;background:var(--stage2);opacity:.7}
-.actor{position:absolute;transform:translateX(-50%);aspect-ratio:200/440;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;transition:left 1.8s ease-in-out,bottom 1.8s ease-in-out,height 1.8s ease-in-out}
+.actor{position:absolute;transform:translateX(-50%);aspect-ratio:200/440;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none;transition:left 1.8s ease-in-out,bottom 1.8s ease-in-out,height 1.8s ease-in-out}
 .actor.drag{transition:none;cursor:grabbing}
 .bob{position:absolute;inset:0;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite;rotate:var(--tilt,0deg);transition:rotate .3s}
 .bob svg,.bob img{width:100%;height:100%;display:block;pointer-events:none;overflow:visible;-webkit-user-drag:none}
@@ -184,6 +184,9 @@ dialog#tagd::backdrop{background:#0006}
 .fine{font-size:13px;color:var(--mut);padding:10px 14px}
 @media(min-width:900px){.main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.stage{height:calc(100vh - 190px);max-height:720px;position:sticky;top:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 防止手機不小心放大：輸入框至少 16px（iOS 才不會自動放大）、關掉雙擊放大 */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input:not([type=checkbox]),select,textarea{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -242,7 +245,7 @@ dialog#tagd::backdrop{background:#0006}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-07b</p>
+  <p class="smut">版本 2026-12-13a</p>
 </form></dialog>
 <dialog id="tagd" aria-labelledby="tagT"><form method="dialog" class="setf">
   <h2 id="tagT">這套穿了哪些單品？</h2>
@@ -764,6 +767,10 @@ $('pai').onclick=()=>{if(!draft.img)return;const s=imgSrc(draft.img);runDetect(s
 $('cAiSave').onclick=()=>{const v=$('cAi').value.trim();if(!v||/^•+$/.test(v)){$('cAiStat').textContent='請貼上金鑰';return}AI.setKey(v);$('cAi').value='••••••••';$('cAiStat').textContent='金鑰存好了';};
 $('cAiClr').onclick=()=>{localStorage.removeItem('od:ai');$('cAi').value='';$('cAiStat').textContent='已清除'};
 
+/* iOS Safari 不理會 user-scalable=no：擋掉雙指縮放手勢；萬一已經放大，從背景回來時重設比例 */
+for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('focusout',()=>{if(window.visualViewport&&visualViewport.scale>1.01){const m=document.querySelector('meta[name=viewport]');const c=m.content;m.content=c+',x=1';setTimeout(()=>m.content=c,50)}});
 }
 </script>
 </body>

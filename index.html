@@ -142,7 +142,7 @@ h3{font-size:14px;margin:14px 0 8px;color:var(--mut);font-weight:500}
 .rowi em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .row2 .btn2{padding:4px 12px;min-height:34px}
 .tip{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;margin:4px 0 6px}
-.photo-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.photo-row .btn2{flex:1;min-height:44px}
+.photo-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.photo-row .btn2{flex:1 1 calc(50% - 6px);min-height:44px;white-space:nowrap}
 dialog#setd{border:0;border-radius:22px;padding:0;max-width:440px;width:calc(100% - 28px);background:var(--card);color:var(--ink)}
 dialog#setd::backdrop{background:#0006}
 .setf{padding:18px;display:grid;gap:10px}.setf h2{margin:0;font-size:20px}
@@ -215,7 +215,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
       <button role="tab" aria-selected="false" data-tab="stats">統計</button>
     </div>
     <div id="v-dress">
-      <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="pai" type="button" hidden>✨ AI 辨識</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
+      <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="preal" type="button">📸 實拍照生成</button><input type="file" id="prealf" accept="image/*" hidden><button class="btn2" id="pai" type="button" hidden>✨ AI 辨識</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
       <p class="taghint" id="taghint" hidden>👇 勾選今天穿了哪些單品（可複選），或按「✨ AI 辨識單品」自動勾</p><div class="rail" id="rail"></div>
       <p class="sum" id="sum"></p>
     </div>
@@ -236,7 +236,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <p class="sstat" id="cStat" role="status"></p>
   <div class="srow"><button type="button" class="btn2" id="cSync">立刻同步</button><button type="button" class="btn2" id="cOut">清除 Token</button></div>
   <h2 style="font-size:17px;margin-top:6px">AI 自動辨識單品</h2>
-  <p class="smut">上傳角色圖後，AI 會看圖幫你勾出穿了哪些單品。填 OpenAI 金鑰（sk-…）或 Anthropic 金鑰（sk-ant-…），只存在這台裝置。</p>
+  <p class="smut">上傳角色圖後，AI 會看圖幫你勾出穿了哪些單品；用 OpenAI 金鑰還能把實拍照變成 3D 角色圖、幫新單品做圖示。填 OpenAI 金鑰（sk-…）或 Anthropic 金鑰（sk-ant-…），只存在這台裝置。</p>
   <label>AI 金鑰<input id="cAi" type="password" autocomplete="off" placeholder="sk-…"></label>
   <div class="srow"><button type="button" class="btn2 pri" id="cAiSave">儲存金鑰</button><button type="button" class="btn2" id="cAiClr">清除金鑰</button></div>
   <p class="sstat" id="cAiStat" role="status"></p>
@@ -245,7 +245,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-13a</p>
+  <p class="smut">版本 2026-12-13b</p>
 </form></dialog>
 <dialog id="tagd" aria-labelledby="tagT"><form method="dialog" class="setf">
   <h2 id="tagT">這套穿了哪些單品？</h2>
@@ -627,17 +627,30 @@ async function prepImg(file,H,q){
  o.getContext('2d').drawImage(c,l,t,w,hh,0,0,o.width,o.height);
  let blob=await new Promise(res=>o.toBlob(res,'image/webp',q));if(!blob||blob.type!=='image/webp')blob=await new Promise(res=>o.toBlob(res,'image/png'));return {blob,w:o.width,h:o.height,canvas:o};
 }
-$('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- const btn=$('pup');btn.disabled=true;btn.textContent='處理中…';
- try{
+async function useCharImage(f){
   let url=null,w,hh;
   let src=null;
   if(GH.ready()){try{const p=await prepImg(f,1000,.85);src=p.blob;url=await GH.putImage(cur,p.blob);w=p.w;hh=p.h}catch(err){url=null}}
   if(!url){const p=await prepImg(f,480,.78);src=p.blob;url=p.canvas.toDataURL('image/webp',.78);w=p.w;hh=p.h;if(url.length>=900000)throw new Error('big')}
   draft.img=url;draft.iw=w;draft.ih=hh;draft.items=[];wear();render();
   if(AI.key())runDetect(src);else talk('好可愛！到 ⚙︎ 填 AI 金鑰，就能自動辨識單品');
- }catch(err){console.error('upl',err);talk('這張圖讀不進來，換一張試試')}
+}
+$('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ const btn=$('pup');btn.disabled=true;btn.textContent='處理中…';
+ try{await useCharImage(f)}catch(err){console.error('upl',err);talk('這張圖讀不進來，換一張試試')}
  btn.disabled=false;btn.textContent='📷 上傳角色圖';
+};
+/* 實拍照 → OpenAI 生成同一個角色的 3D 穿搭圖 */
+$('preal').onclick=()=>{if(!AI.canGen()){fillSet();sd.showModal();$('cAiStat').textContent='實拍照生成需要 OpenAI 金鑰（sk-…）';return}$('prealf').click()};
+async function shrink(file,max){const bmp=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+async function charRef(){const ks=Object.keys(log).sort().reverse();for(const k of ks){const o=log[k];if(k===cur||!o.img)continue;try{let u=imgSrc(o.img);if(u.startsWith('https://raw.githubusercontent.com/'))u+='?ai='+Date.now();const b=await (await fetch(u,{cache:'no-store'})).blob();if(b.size>1000)return b}catch(e){}}
+ return await (await fetch('pics/curlyMid__teeWhite_jeans.webp')).blob()}
+$('prealf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ const btn=$('preal'),day=cur;btn.disabled=true;btn.textContent='✨ 生成中…';talk('正在把照片變成 3D 角色，大約 1 分鐘');
+ try{const [photo,ref]=await Promise.all([shrink(f,1536),charRef()]);const out=await AI.genOutfit(photo,ref);
+  if(cur!==day)goto(day);await useCharImage(out)}
+ catch(err){console.error('real',err);talk(err.offline?'目前離線，連線後再試':err.status===401?'AI 金鑰無效，請到 ⚙︎ 重新填':err.status===429||/billing|quota|limit/i.test(err.message)?'生圖額度不夠，稍後再試':err.status===400&&/safety|moderation/i.test(err.message)?'這張照片被 OpenAI 擋下來了，換一張試試':'生成失敗：'+err.message)}
+ btn.disabled=false;btn.textContent='📸 實拍照生成';
 };
 
 
@@ -696,13 +709,11 @@ ${cat}
  const CATEN={top:'top',outer:'jacket / cardigan / outer layer',bottom:'bottom (pants or skirt)',shoes:'pair of shoes',bag:'bag',acc:'accessory'};
  const REF={top:'shirtWhite',outer:'shirtWhite',bottom:'jeans',shoes:'skirtKhaki',bag:'skirtKhaki',acc:'skirtKhaki'};
  const canGen=()=>{const k=key();return !!k&&!k.startsWith('sk-ant-')};
- async function genIcon(it,charBlob){const k=key();
-  const ref=await (await fetch('pics/i-'+REF[it.cat]+'.webp')).blob();
-  const prompt=`Image 1 shows a character wearing an outfit. Make a product icon of ONLY this one item from her outfit: "${it.name}" (${CATEN[it.cat]}). Show the item by itself, front view, centered, filling most of the square — no person, no face, no hair, no skin, no hanger, no other clothes. Copy the item's real colour, fabric, pattern and details from image 1. Use exactly the same soft 3D render style, lighting, angle and framing as the clothing icon in image 2. Transparent background. No text.`;
+ async function imgEdit(prompt,images,size){const k=key();
   let mi=+localStorage.getItem('od:imgModel')||0;const drop=new Set();
   for(let n=0;n<10;n++){if(mi>=IM.length)throw new Error('這把金鑰沒有可用的生圖模型');
-   const fd=new FormData();fd.append('model',IM[mi]);fd.append('prompt',prompt);fd.append('image[]',charBlob,'character.'+(charBlob.type.split('/')[1]||'png'));fd.append('image[]',ref,'style.webp');
-   for(const [a,b] of [['size','1024x1024'],['quality','medium'],['background','transparent'],['output_format','png']])if(!drop.has(a))fd.append(a,b);
+   const fd=new FormData();fd.append('model',IM[mi]);fd.append('prompt',prompt);for(const [b,nm] of images)fd.append('image[]',b,nm+'.'+((b.type||'image/png').split('/')[1]||'png'));
+   for(const [a,v] of [['size',size],['quality','medium'],['background','transparent'],['output_format','png']])if(!drop.has(a))fd.append(a,v);
    let r;try{r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+k},body:fd})}catch(e){throw Object.assign(new Error('offline'),{offline:true})}
    const j=await r.json().catch(()=>({}));
    if(r.ok&&j.data&&j.data[0]){localStorage.setItem('od:imgModel',mi);const d=j.data[0];if(d.b64_json)return await (await fetch('data:image/png;base64,'+d.b64_json)).blob();if(d.url)return await (await fetch(d.url)).blob();throw new Error('回應裡沒有圖片')}
@@ -711,7 +722,14 @@ ${cat}
    if(['size','quality','background','output_format'].includes(param)&&!drop.has(param)){drop.add(param);continue}
    throw Object.assign(new Error(r.status+' '+msg),{status:r.status})}
   throw new Error('重試太多次')}
- return {key,setKey,detect,genIcon,canGen};
+ async function genIcon(it,charBlob){
+  const ref=await (await fetch('pics/i-'+REF[it.cat]+'.webp')).blob();
+  const prompt=`Image 1 shows a character wearing an outfit. Make a product icon of ONLY this one item from her outfit: "${it.name}" (${CATEN[it.cat]}). Show the item by itself, front view, centered, filling most of the square — no person, no face, no hair, no skin, no hanger, no other clothes. Copy the item's real colour, fabric, pattern and details from image 1. Use exactly the same soft 3D render style, lighting, angle and framing as the clothing icon in image 2. Transparent background. No text.`;
+  return imgEdit(prompt,[[charBlob,'character'],[ref,'style']],'1024x1024')}
+ async function genOutfit(photo,ref){
+  const prompt=`Image 1 is a real photo of a person's outfit today. Image 2 is her cute 3D chibi avatar character. Create a new image of the SAME character from image 2 — keep her face, eyes, smile, skin tone, body proportions and the soft 3D chibi render style exactly the same — now wearing exactly the outfit from image 1. Copy every clothing item, colour, fabric, pattern, length and fit from the photo, plus shoes, bag, glasses, jewellery, watch and hat if visible. Use the hairstyle from image 1. Full body from the top of the hair to the shoes, centered, standing in a natural cute pose. Do not copy the photo's background, mirror, phone or other people. Transparent background. No text, no logos.`;
+  return imgEdit(prompt,[[photo,'photo'],[ref,'avatar']],'1024x1536')}
+ return {key,setKey,detect,genIcon,genOutfit,canGen};
 })();
 /* 生成好的圖：裁掉透明邊、補成正方形 192px，存到 GitHub（images/items/）或裝置 */
 async function squareIcon(blob){const bmp=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const x=c.getContext('2d');x.drawImage(bmp,0,0);

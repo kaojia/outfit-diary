@@ -121,11 +121,30 @@
     "cmxm40gdn2",
     "cmxm4gjfs0"
    ]
+  },
+  "2026-12-14": {
+   "note": "",
+   "savedAt": 1797183403183,
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-14-mxm4lf7o.png",
+   "iw": 489,
+   "ih": 1000,
+   "items": []
   }
  },
  "deleted": {
-  "2026-12-04": 1796466423808,
-  "2026-12-14": 1797055010631
+  "2026-12-04": 1796466423808
  },
  "closet": {
   "cmxdbm0vt0": {

@@ -245,7 +245,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-13d</p>
+  <p class="smut">版本 2026-12-13e</p>
 </form></dialog>
 <dialog id="tagd" aria-labelledby="tagT"><form method="dialog" class="setf">
   <h2 id="tagT">這套穿了哪些單品？</h2>
@@ -730,11 +730,10 @@ ${cat}
   return imgEdit(prompt,[[charBlob,'character'],[ref,'style']],'1024x1024')}
  async function genOutfit(photo,refs){
   const prompt=`Image 1 is a real photo of a person's outfit today. Image 2 is her 3D chibi avatar character.
-Create ONE new image of the SAME avatar from image 2, changing ONLY her clothes, shoes and accessories to exactly the outfit in image 1.
-Keep EXACTLY as in image 2: her face, eyes, smile, skin tone, hairstyle and hair colour, the head size and head-to-body proportions, body shape, the soft 3D render style and lighting.
-Keep EXACTLY the same pose and framing as image 2: standing straight, facing the viewer, arms relaxed at her sides, feet together, full body from the top of the hair to the shoes, centered, same size and position in the canvas.
-Copy from image 1: every clothing item, colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals.
-Fully transparent background, no ground shadow. Do not copy the photo's background, mirror, phone, pose or other people. No text, no logos.`;
+Create ONE new image of the SAME avatar from image 2, dressed and styled like the person in image 1.
+Keep EXACTLY as in image 2: her face, eyes, smile, skin tone, the head size and head-to-body proportions, body shape, the soft 3D render style and lighting, and the overall size of the character in the canvas (full body from the top of the hair to the shoes, centered, filling the same height as in image 2).
+Copy from image 1: the hairstyle and hair colour (length, waves or straight, bangs, ponytail, bun, clips), the pose and gesture (mirror it naturally as a cute full-body pose), every clothing item with its colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals.
+Fully transparent background, no ground shadow. Do not copy the photo's background, mirror, phone or other people. No text, no logos.`;
   return imgEdit(prompt,[[photo,'photo'],...refs.map((r,i)=>[r,'avatar'+(i+1)])],'1024x1536')}
  return {key,setKey,detect,genIcon,genOutfit,canGen};
 })();

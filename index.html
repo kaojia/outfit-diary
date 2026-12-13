@@ -245,7 +245,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-13c</p>
+  <p class="smut">版本 2026-12-13d</p>
 </form></dialog>
 <dialog id="tagd" aria-labelledby="tagT"><form method="dialog" class="setf">
   <h2 id="tagT">這套穿了哪些單品？</h2>
@@ -521,6 +521,8 @@ $('dlabel').onclick=()=>{const t=new Date();vm=new Date(t.getFullYear(),t.getMon
 $('note').addEventListener('input',renderHead);
 let busy=false,touched=false;
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.panel,.savebar,.dnav'))touched=true});
+let autoSaveDay=null;
+const saveNow=()=>$('save').onclick();
 $('save').onclick=async()=>{
  const k=cur,o=clean({...draft,note:$('note').value.trim(),savedAt:Date.now()});log[k]=o;delete dels[k];persist();markDirty();render();
 };
@@ -643,12 +645,12 @@ $('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target
 /* 實拍照 → OpenAI 生成同一個角色的 3D 穿搭圖 */
 $('preal').onclick=()=>{if(!AI.canGen()){fillSet();sd.showModal();$('cAiStat').textContent='實拍照生成需要 OpenAI 金鑰（sk-…）';return}$('prealf').click()};
 async function shrink(file,max){const bmp=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
-/* 固定用三張角色參考圖（規格：1024x1536 直式、全身、透明背景） */
-async function charRefs(){return Promise.all([1,2,3].map(async n=>(await fetch('pics/ref-'+n+'.webp')).blob()))}
+/* 參考圖：App 衣櫃裡同一個角色（目前選的髮型、正面站直），讓生成圖的比例、姿勢、大小和衣櫃圖一致 */
+async function charRefs(){const k=sig({hair:draft.hair||DEF.hair,top:{id:'teeWhite'},bottom:{id:'jeans'}});const p=PICS[k]||PICS['teeWhite_jeans'];return [await (await fetch(p.src)).blob()]}
 $('prealf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  const btn=$('preal'),day=cur;btn.disabled=true;btn.textContent='✨ 生成中…';talk('正在把照片變成 3D 角色，大約 1 分鐘');
  try{const [photo,refs]=await Promise.all([shrink(f,1536),charRefs()]);const out=await AI.genOutfit(photo,refs);
-  if(cur!==day)goto(day);await useCharImage(out)}
+  if(cur!==day)goto(day);autoSaveDay=day;await useCharImage(out);saveNow();talk('生成好了，已經自動儲存 ✨')}
  catch(err){console.error('real',err);talk(err.offline?'目前離線，連線後再試':err.status===401?'AI 金鑰無效，請到 ⚙︎ 重新填':err.status===429||/billing|quota|limit/i.test(err.message)?'生圖額度不夠，稍後再試':err.status===400&&/safety|moderation/i.test(err.message)?'這張照片被 OpenAI 擋下來了，換一張試試':'生成失敗：'+err.message)}
  btn.disabled=false;btn.textContent='📸 實拍照生成';
 };
@@ -727,12 +729,12 @@ ${cat}
   const prompt=`Image 1 shows a character wearing an outfit. Make a product icon of ONLY this one item from her outfit: "${it.name}" (${CATEN[it.cat]}). Show the item by itself, front view, centered, filling most of the square — no person, no face, no hair, no skin, no hanger, no other clothes. Copy the item's real colour, fabric, pattern and details from image 1. Use exactly the same soft 3D render style, lighting, angle and framing as the clothing icon in image 2. Transparent background. No text.`;
   return imgEdit(prompt,[[charBlob,'character'],[ref,'style']],'1024x1024')}
  async function genOutfit(photo,refs){
-  const prompt=`Image 1 is a real photo of a person's outfit today. Images 2, 3 and 4 are her 3D chibi avatar character — this is the exact look and output spec to match.
-Create ONE new image of this SAME avatar wearing exactly the outfit from image 1.
-Keep from images 2–4, exactly: her face, big brown eyes, smile, blush, skin tone, dark brown mid-length straight hair with side-swept bangs, head-to-body proportions, the soft glossy 3D render style and lighting.
-Copy from image 1: every clothing item, colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals like in images 2–4.
-Framing must match images 2–4: portrait 2:3, one full-body character from the top of the hair to the shoes, centered, filling about 90% of the height with a small empty margin at the top and bottom, natural cute standing pose, no ground shadow.
-Fully transparent background. Do not copy the photo's background, mirror, phone or other people. No text, no logos.`;
+  const prompt=`Image 1 is a real photo of a person's outfit today. Image 2 is her 3D chibi avatar character.
+Create ONE new image of the SAME avatar from image 2, changing ONLY her clothes, shoes and accessories to exactly the outfit in image 1.
+Keep EXACTLY as in image 2: her face, eyes, smile, skin tone, hairstyle and hair colour, the head size and head-to-body proportions, body shape, the soft 3D render style and lighting.
+Keep EXACTLY the same pose and framing as image 2: standing straight, facing the viewer, arms relaxed at her sides, feet together, full body from the top of the hair to the shoes, centered, same size and position in the canvas.
+Copy from image 1: every clothing item, colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals.
+Fully transparent background, no ground shadow. Do not copy the photo's background, mirror, phone, pose or other people. No text, no logos.`;
   return imgEdit(prompt,[[photo,'photo'],...refs.map((r,i)=>[r,'avatar'+(i+1)])],'1024x1536')}
  return {key,setKey,detect,genIcon,genOutfit,canGen};
 })();
@@ -775,7 +777,7 @@ async function runDetect(src){
 $('tOk').onclick=()=>{if(!tRes)return;const ids=[...tSel],fresh=[];let i=0;
  for(const n of tRes.nw){if(!n.on||!n.name.trim())continue;const id='c'+Date.now().toString(36)+(i++);closet[id]={cat:n.cat,name:n.name.trim().slice(0,20),hex:n.hex,t:Date.now(),...(n.crop?{icon:n.crop}:{})};ids.push(id);fresh.push(id)}
  if(i){saveCloset();applyCloset();for(const id of fresh)queueIcon(id,tRes.blob)}
- draft.items=[...new Set(ids)].filter(id=>ITEMS[id]);touched=true;td.close();wear();render();talk(i?`標好了，衣櫃多了 ${i} 件！${AI.canGen()?'正在幫它們做圖示 ✨':''}記得按儲存喔`:'標好了！記得按儲存喔');if(i)markDirty()};
+ draft.items=[...new Set(ids)].filter(id=>ITEMS[id]);touched=true;td.close();wear();render();const auto=autoSaveDay===cur;if(auto){saveNow();autoSaveDay=null}const tail=auto?'已經存好了':'記得按儲存喔';talk(i?`標好了，衣櫃多了 ${i} 件！${AI.canGen()?'正在幫它們做圖示 ✨':''}${tail}`:'標好了！'+tail);if(i)markDirty()};
 function srcFor(id){const ks=Object.keys(log).sort().reverse();for(const k of ks){const o=log[k];if(o.img&&(o.items||[]).includes(id)){const s=imgSrc(o.img);return s.startsWith('https://raw.githubusercontent.com/')?s+'?ai='+Date.now():s}}return null}
 let delArm=null;
 function renderMine(){const ids=Object.keys(ITEMS).filter(id=>ITEMS[id].custom);const cn=Object.fromEntries(TAGCATS);

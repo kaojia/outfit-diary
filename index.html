@@ -245,7 +245,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-13b</p>
+  <p class="smut">版本 2026-12-13c</p>
 </form></dialog>
 <dialog id="tagd" aria-labelledby="tagT"><form method="dialog" class="setf">
   <h2 id="tagT">這套穿了哪些單品？</h2>
@@ -643,11 +643,11 @@ $('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target
 /* 實拍照 → OpenAI 生成同一個角色的 3D 穿搭圖 */
 $('preal').onclick=()=>{if(!AI.canGen()){fillSet();sd.showModal();$('cAiStat').textContent='實拍照生成需要 OpenAI 金鑰（sk-…）';return}$('prealf').click()};
 async function shrink(file,max){const bmp=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
-async function charRef(){const ks=Object.keys(log).sort().reverse();for(const k of ks){const o=log[k];if(k===cur||!o.img)continue;try{let u=imgSrc(o.img);if(u.startsWith('https://raw.githubusercontent.com/'))u+='?ai='+Date.now();const b=await (await fetch(u,{cache:'no-store'})).blob();if(b.size>1000)return b}catch(e){}}
- return await (await fetch('pics/curlyMid__teeWhite_jeans.webp')).blob()}
+/* 固定用三張角色參考圖（規格：1024x1536 直式、全身、透明背景） */
+async function charRefs(){return Promise.all([1,2,3].map(async n=>(await fetch('pics/ref-'+n+'.webp')).blob()))}
 $('prealf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  const btn=$('preal'),day=cur;btn.disabled=true;btn.textContent='✨ 生成中…';talk('正在把照片變成 3D 角色，大約 1 分鐘');
- try{const [photo,ref]=await Promise.all([shrink(f,1536),charRef()]);const out=await AI.genOutfit(photo,ref);
+ try{const [photo,refs]=await Promise.all([shrink(f,1536),charRefs()]);const out=await AI.genOutfit(photo,refs);
   if(cur!==day)goto(day);await useCharImage(out)}
  catch(err){console.error('real',err);talk(err.offline?'目前離線，連線後再試':err.status===401?'AI 金鑰無效，請到 ⚙︎ 重新填':err.status===429||/billing|quota|limit/i.test(err.message)?'生圖額度不夠，稍後再試':err.status===400&&/safety|moderation/i.test(err.message)?'這張照片被 OpenAI 擋下來了，換一張試試':'生成失敗：'+err.message)}
  btn.disabled=false;btn.textContent='📸 實拍照生成';
@@ -726,9 +726,14 @@ ${cat}
   const ref=await (await fetch('pics/i-'+REF[it.cat]+'.webp')).blob();
   const prompt=`Image 1 shows a character wearing an outfit. Make a product icon of ONLY this one item from her outfit: "${it.name}" (${CATEN[it.cat]}). Show the item by itself, front view, centered, filling most of the square — no person, no face, no hair, no skin, no hanger, no other clothes. Copy the item's real colour, fabric, pattern and details from image 1. Use exactly the same soft 3D render style, lighting, angle and framing as the clothing icon in image 2. Transparent background. No text.`;
   return imgEdit(prompt,[[charBlob,'character'],[ref,'style']],'1024x1024')}
- async function genOutfit(photo,ref){
-  const prompt=`Image 1 is a real photo of a person's outfit today. Image 2 is her cute 3D chibi avatar character. Create a new image of the SAME character from image 2 — keep her face, eyes, smile, skin tone, body proportions and the soft 3D chibi render style exactly the same — now wearing exactly the outfit from image 1. Copy every clothing item, colour, fabric, pattern, length and fit from the photo, plus shoes, bag, glasses, jewellery, watch and hat if visible. Use the hairstyle from image 1. Full body from the top of the hair to the shoes, centered, standing in a natural cute pose. Do not copy the photo's background, mirror, phone or other people. Transparent background. No text, no logos.`;
-  return imgEdit(prompt,[[photo,'photo'],[ref,'avatar']],'1024x1536')}
+ async function genOutfit(photo,refs){
+  const prompt=`Image 1 is a real photo of a person's outfit today. Images 2, 3 and 4 are her 3D chibi avatar character — this is the exact look and output spec to match.
+Create ONE new image of this SAME avatar wearing exactly the outfit from image 1.
+Keep from images 2–4, exactly: her face, big brown eyes, smile, blush, skin tone, dark brown mid-length straight hair with side-swept bangs, head-to-body proportions, the soft glossy 3D render style and lighting.
+Copy from image 1: every clothing item, colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals like in images 2–4.
+Framing must match images 2–4: portrait 2:3, one full-body character from the top of the hair to the shoes, centered, filling about 90% of the height with a small empty margin at the top and bottom, natural cute standing pose, no ground shadow.
+Fully transparent background. Do not copy the photo's background, mirror, phone or other people. No text, no logos.`;
+  return imgEdit(prompt,[[photo,'photo'],...refs.map((r,i)=>[r,'avatar'+(i+1)])],'1024x1536')}
  return {key,setKey,detect,genIcon,genOutfit,canGen};
 })();
 /* 生成好的圖：裁掉透明邊、補成正方形 192px，存到 GitHub（images/items/）或裝置 */

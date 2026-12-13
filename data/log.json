@@ -98,7 +98,7 @@
   },
   "2026-12-13": {
    "note": "",
-   "savedAt": 1797183473494,
+   "savedAt": 1797183480314,
    "top": {
     "id": "teeWhite",
     "c": "white"
@@ -114,7 +114,12 @@
    "img": "gh:images/days/2026-12-13-mxm4mxae.png",
    "iw": 436,
    "ih": 1000,
-   "items": []
+   "items": [
+    "jeans",
+    "cmxm40gdn0",
+    "cmxm4gjfs0",
+    "cmxm40gdn1"
+   ]
   }
  },
  "deleted": {

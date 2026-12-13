@@ -95,6 +95,32 @@
     "cmxk042xr4",
     "cmxk042xr5"
    ]
+  },
+  "2026-12-13": {
+   "note": "",
+   "savedAt": 1797182510150,
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-13-mxm424v9.png",
+   "iw": 377,
+   "ih": 1000,
+   "items": [
+    "jeans",
+    "cmxk042xr3",
+    "cmxm42a360",
+    "cmxm42a361",
+    "cmxm42a362"
+   ]
   }
  },
  "deleted": {

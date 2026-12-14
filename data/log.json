@@ -167,6 +167,26 @@
     "cmxk042xr1",
     "cmxm4gjfs0"
    ]
+  },
+  "2026-12-09": {
+   "note": "",
+   "savedAt": 1797265007866,
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-09-mxnh6hha.png",
+   "iw": 375,
+   "ih": 1000,
+   "items": []
   }
  },
  "deleted": {

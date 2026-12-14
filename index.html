@@ -242,12 +242,16 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <label>AI 金鑰<input id="cAi" type="password" autocomplete="off" placeholder="sk-…"></label>
   <div class="srow"><button type="button" class="btn2 pri" id="cAiSave">儲存金鑰</button><button type="button" class="btn2" id="cAiClr">清除金鑰</button></div>
   <p class="sstat" id="cAiStat" role="status"></p>
+  <h2 style="font-size:17px;margin-top:6px">用標準臉重生角色圖</h2>
+  <p class="smut" id="rfInfo"></p>
+  <div class="srow"><button type="button" class="btn2" id="rfGo">🔁 全部重生</button><button type="button" class="btn2" id="rfUndo" hidden>↩︎ 還原原本的圖</button></div>
+  <p class="sstat" id="rfStat" role="status"></p>
   <h2 style="font-size:17px;margin-top:6px">我新增的單品</h2>
   <div id="mine" style="display:grid;gap:8px"></div>
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-14b</p>
+  <p class="smut">版本 2026-12-14c</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -321,7 +325,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const ok=(o,k)=>o[k]&&ITEMS[o[k].id]&&ITEMS[o[k].id].cat===k;
 const okImg=s=>typeof s==='string'&&(/^gh:images\/[\w.\/-]+$/.test(s)||/^\/_blob\/[\w.-]+$/.test(s)||/^https:\/\//.test(s)||/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<900000);
 const valid=o=>o&&typeof o==='object'&&['top','bottom'].every(k=>ok(o,k));
-const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;r.items=Array.isArray(o.items)?[...new Set(o.items.map(alias).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
+const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;if(okImg(o.prevImg)&&o.prevImg!==o.img){r.prevImg=o.prevImg;r.piw=+o.piw||r.iw;r.pih=+o.pih||r.ih}r.items=Array.isArray(o.items)?[...new Set(o.items.map(alias).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
 
 let log={},cur=ymd(new Date()),draft=clone(DEF),cat='top',tab='dress',db=null,col=null,cloud=false;
 let vm=parse(cur);vm.setDate(1);
@@ -601,7 +605,7 @@ addEventListener('online',()=>{syncMsg='';sync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 /* settings dialog */
 const sd=$('setd');
-function fillSet(){renderMine();$('cAi').value=AI.key()?'••••••••':'';$('cAiStat').textContent='';const c=GH.cfg();$('cOwner').value=c.owner;$('cRepo').value=c.repo;$('cToken').value=c.token?'••••••••':'';$('cStat').textContent=GH.ready()?syncText():'還沒有設定 Token';$('cInit').hidden=true}
+function fillSet(){renderMine();renderRf();$('cAi').value=AI.key()?'••••••••':'';$('cAiStat').textContent='';const c=GH.cfg();$('cOwner').value=c.owner;$('cRepo').value=c.repo;$('cToken').value=c.token?'••••••••':'';$('cStat').textContent=GH.ready()?syncText():'還沒有設定 Token';$('cInit').hidden=true}
 $('gear').onclick=()=>{fillSet();sd.showModal()};
 $('cConn').onclick=async()=>{const c=GH.cfg();const tk=$('cToken').value.trim();GH.setCfg({owner:$('cOwner').value.trim()||c.owner,repo:$('cRepo').value.trim()||c.repo,token:tk&&!/^•+$/.test(tk)?tk:c.token});
  $('cStat').textContent='連線中…';try{const r=await GH.check();$('cStat').textContent=r.msg;$('cInit').hidden=!(r.ok&&!r.branch);if(r.ok&&r.branch){dirty=true;await sync();$('cStat').textContent='連線正常，'+syncText()}}catch(e){$('cStat').textContent=e.offline?'目前離線':'錯誤：'+e.message}};
@@ -778,7 +782,13 @@ Fully transparent background, no ground shadow. No text, no logos.
 
 Outfit description (Traditional Chinese): ${desc}`;
   return imgEdit(prompt,[[refs[0],'face'],[refs[1],'standard'],[refs[2],'proportions']],'1024x1536')}
- return {key,setKey,detect,genIcon,genOutfit,genText,canGen};
+ async function genRefresh(day,refs){
+  const prompt=`Image 1 is an existing picture of a 3D chibi avatar. ${SAME.replace('Images A, B and C','Images 2, 3 and 4').replace(/Image A/g,'Image 2').replace(/Image B/g,'Image 3').replace(/Image C/g,'Image 4').replace('images A–C','images 2–4')}
+Redraw image 1 so the character has the STANDARD FACE from image 2 and the head-to-body proportions of image 4.
+Keep EVERYTHING ELSE from image 1 exactly the same: hairstyle and hair length (hair colour as in image 3), pose and gesture, every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding.
+Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. No text, no logos.`;
+  return imgEdit(prompt,[[day,'current'],[refs[0],'face'],[refs[1],'standard'],[refs[2],'proportions']],'1024x1536')}
+ return {key,setKey,detect,genIcon,genOutfit,genText,genRefresh,canGen};
 })();
 /* 生成好的圖：裁掉透明邊、補成正方形 192px，存到 GitHub（images/items/）或裝置 */
 async function squareIcon(blob){const bmp=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const x=c.getContext('2d');x.drawImage(bmp,0,0);
@@ -830,6 +840,22 @@ $('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(d.mg){const s=srcFor(d.mg);if(s)queueIcon(d.mg,s);else $('cAiStat').textContent='找不到有標記這件的角色圖'}
  if(d.md){if(delArm!==d.md){delArm=d.md;renderMine();return}delArm=null;closet[d.md]={...closet[d.md],del:1,t:Date.now()};saveCloset();applyCloset();for(const k in log)log[k]=clean(log[k]);if(draft.items)draft.items=draft.items.filter(id=>ITEMS[id]);persist();markDirty();renderMine();render()}});
 $('mine').addEventListener('change',e=>{const id=e.target.dataset.mn;if(!id||!closet[id])return;const v=e.target.value.trim();if(!v)return;closet[id]={...closet[id],name:v.slice(0,20),t:Date.now()};saveCloset();applyCloset();markDirty();render()});
+/* 用標準臉把已存的照片日角色圖重生一輪；舊圖留在 prevImg，可一鍵還原 */
+let rfBusy=false;
+const rfDays=()=>Object.keys(log).sort().filter(k=>log[k].img&&!(prefs.face?log[k].img===prefs.face.img:k==='2026-12-07'));
+function renderRf(){const n=rfDays().length,u=Object.keys(log).filter(k=>log[k].prevImg).length;
+ $('rfInfo').textContent=`把 ${n} 天的照片角色圖改成標準臉（${prefs.face?prefs.face.day:'12/7'}），穿搭、髮型、動作不變。每張約 1 分鐘，會用到 OpenAI 生圖費用。舊圖會保留，可以還原。`;
+ $('rfGo').disabled=rfBusy||!n;$('rfUndo').hidden=rfBusy||!u}
+async function rfOne(k,refs){const o=log[k];let u=imgSrc(o.img);if(u.startsWith('https://raw.githubusercontent.com/'))u+='?ai='+Date.now();
+ const cur0=await (await fetch(u,{cache:'no-store'})).blob();const out=await AI.genRefresh(cur0,refs);
+ const p=await prepImg(out,1000,.85);let ref=null;if(GH.ready()){ref=await GH.putImage(k,p.blob)}else{const q=await prepImg(out,480,.78);ref=q.canvas.toDataURL('image/webp',.78);p.w=q.w;p.h=q.h}
+ const n=log[k];if(!n||n.img!==o.img)return;log[k]=clean({...n,prevImg:n.img,piw:n.iw,pih:n.ih,img:ref,iw:p.w,ih:p.h,savedAt:Date.now()});persist();markDirty();if(k===cur){pickDraft();wear()}}
+$('rfGo').onclick=async()=>{if(rfBusy)return;if(!AI.canGen()){$('rfStat').textContent='需要 OpenAI 金鑰（sk-…）';return}
+ const days=rfDays();rfBusy=true;renderRf();let done=0,fail=0;const refs=await charRefs();
+ const show=()=>{$('rfStat').textContent=`重生中 ${done+fail}/${days.length}${fail?`（${fail} 張失敗）`:''}…可以關掉視窗，請不要關掉 App`};show();
+ const q=[...days];await Promise.all([0,1].map(async()=>{while(q.length){const k=q.shift();try{await rfOne(k,refs);done++}catch(e){console.error('rf',k,e);fail++;if(e.status===401||e.status===429){q.length=0}}show();render()}}));
+ rfBusy=false;$('rfStat').textContent=`完成：重生了 ${done} 張${fail?`，${fail} 張失敗（可以再按一次重試）`:''}`;renderRf();talk(`${done} 天的角色圖都換成標準臉了 ✨`)};
+$('rfUndo').onclick=()=>{let n=0;for(const k in log){const o=log[k];if(o.prevImg){log[k]=clean({...o,img:o.prevImg,iw:o.piw,ih:o.pih,prevImg:undefined,savedAt:Date.now()});delete log[k].prevImg;n++}}persist();markDirty();pickDraft();wear();render();renderRf();$('rfStat').textContent=`已還原 ${n} 張`};
 $('pstar').onclick=()=>{if(!draft.img||!/^gh:/.test(draft.img))return;if(prefs.face&&prefs.face.img===draft.img){talk('這張已經是標準臉囉');return}prefs.face={img:draft.img,day:cur,t:Date.now()};savePrefs();markDirty();render();talk('之後生成的臉都會照這張 ⭐')};
 $('pai').onclick=()=>{if(!draft.img)return;const s=imgSrc(draft.img);runDetect(s.startsWith('https://raw.githubusercontent.com/')?s+'?ai='+Date.now():s)};
 $('cAiSave').onclick=()=>{const v=$('cAi').value.trim();if(!v||/^•+$/.test(v)){$('cAiStat').textContent='請貼上金鑰';return}AI.setKey(v);$('cAi').value='••••••••';$('cAiStat').textContent='金鑰存好了';};

@@ -3,7 +3,7 @@
  "days": {
   "2026-12-05": {
    "note": "21-30度",
-   "savedAt": 1796469096460,
+   "savedAt": 1797267220775,
    "top": {
     "id": "shirtBrown",
     "c": "brown"
@@ -16,9 +16,12 @@
     "id": "hairLong",
     "c": "hair"
    },
-   "img": "gh:images/days/2026-12-05-mxaakwde.png",
-   "iw": 202,
-   "ih": 560,
+   "img": "gh:images/days/2026-12-05-mxnihwvd.png",
+   "iw": 360,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-05-mxaakwde.png",
+   "piw": 202,
+   "pih": 560,
    "items": [
     "shirtBrown",
     "skirtKhaki"
@@ -527,5 +530,6 @@
    "icon": "gh:images/items/cmxnhii631-mxnhisxy.png",
    "gen": 1
   }
- }
+ },
+ "prefs": {}
 }

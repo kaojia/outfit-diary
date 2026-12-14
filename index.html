@@ -251,7 +251,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-14d</p>
+  <p class="smut">版本 2026-12-14e</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -745,14 +745,14 @@ ${cat}
  const REF={top:'shirtWhite',outer:'shirtWhite',bottom:'jeans',shoes:'skirtKhaki',bag:'skirtKhaki',acc:'skirtKhaki'};
  const canGen=()=>{const k=key();return !!k&&!k.startsWith('sk-ant-')};
  /* 送出前統一轉成 PNG（避免 webp/未知格式被拒），太大就縮到 1536 */
- async function asPng(b){try{const bmp=await createImageBitmap(b);const s=Math.min(1,1536/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/png'))}catch(e){return b}}
+ async function asPng(b){try{const bmp=await createImageBitmap(b);const s=Math.min(1,1024/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}catch(e){return b}}
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  async function imgEdit(prompt,images0,size){const k=key();const images=[];for(const [b,nm] of images0)images.push([await asPng(b),nm]);let waits=0,generic=false;
   let mi=+localStorage.getItem('od:imgModel')||0;const drop=new Set();
   for(let n=0;n<14;n++){if(mi>=IM.length)throw new Error('這把金鑰沒有可用的生圖模型');
-   const fd=new FormData();fd.append('model',IM[mi]);fd.append('prompt',prompt);for(const [b,nm] of images)fd.append('image[]',b,nm+'.png');
-   for(const [a,v] of [['size',size],['quality','medium'],['background','transparent'],['output_format','png'],['input_fidelity','high']])if(!drop.has(a)&&!drop.has('*'+a))fd.append(a,v);
-   let r;try{r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+k},body:fd})}catch(e){throw Object.assign(new Error('offline'),{offline:true})}
+   const fd=new FormData();fd.append('model',IM[mi]);fd.append('prompt',prompt);for(const [b,nm] of images)fd.append('image[]',b,nm+(b.type==='image/jpeg'?'.jpg':'.png'));
+   for(const [a,v] of [['size',size],['quality','medium'],['background','transparent'],['output_format','png']])if(!drop.has(a)&&!drop.has('*'+a))fd.append(a,v);
+   let r;try{r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+k},body:fd})}catch(e){if(waits<2&&navigator.onLine){waits++;await sleep(4000);continue}throw Object.assign(new Error('offline'),{offline:true})}
    const j=await r.json().catch(()=>({}));
    if(r.ok&&j.data&&j.data[0]){localStorage.setItem('od:imgModel',mi);const d=j.data[0];if(d.b64_json)return await (await fetch('data:image/png;base64,'+d.b64_json)).blob();if(d.url)return await (await fetch(d.url)).blob();throw new Error('回應裡沒有圖片')}
    const e=j.error||{},param=e.param||'',msg=String(e.message||'');
@@ -788,11 +788,11 @@ Fully transparent background, no ground shadow. No text, no logos.
 Outfit description (Traditional Chinese): ${desc}`;
   return imgEdit(prompt,[[refs[0],'face'],[refs[1],'standard'],[refs[2],'proportions']],'1024x1536')}
  async function genRefresh(day,refs){
-  const prompt=`Image 1 is an existing picture of a 3D chibi avatar. ${SAME.replace('Images A, B and C','Images 2, 3 and 4').replace(/Image A/g,'Image 2').replace(/Image B/g,'Image 3').replace(/Image C/g,'Image 4').replace('images A–C','images 2–4')}
-Redraw image 1 so the character has the STANDARD FACE from image 2 and the head-to-body proportions of image 4.
-Keep EVERYTHING ELSE from image 1 exactly the same: hairstyle and hair length (hair colour as in image 3), pose and gesture, every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding.
+  const prompt=`Image 1 is an existing picture of a 3D chibi avatar. Image 2 is a close-up of the STANDARD FACE of this same avatar, and image 3 is the standard avatar full body.
+Redraw image 1 so her face is exactly the standard face from image 2: face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush and skin tone. Use the hair colour of image 3. Do not redesign or beautify the face.
+Keep EVERYTHING ELSE from image 1 the same: hairstyle and hair length, pose and gesture, body proportions, every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding. Keep the soft glossy 3D chibi render style.
 Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. No text, no logos.`;
-  return imgEdit(prompt,[[day,'current'],[refs[0],'face'],[refs[1],'standard'],[refs[2],'proportions']],'1024x1536')}
+  return imgEdit(prompt,[[day,'current'],[refs[0],'face'],[refs[1],'standard']],'1024x1536')}
  return {key,setKey,detect,genIcon,genOutfit,genText,genRefresh,canGen};
 })();
 /* 生成好的圖：裁掉透明邊、補成正方形 192px，存到 GitHub（images/items/）或裝置 */

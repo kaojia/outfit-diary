@@ -251,7 +251,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-14c</p>
+  <p class="smut">版本 2026-12-14d</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -744,10 +744,13 @@ ${cat}
  const CATEN={top:'top',outer:'jacket / cardigan / outer layer',bottom:'bottom (pants or skirt)',shoes:'pair of shoes',bag:'bag',acc:'accessory'};
  const REF={top:'shirtWhite',outer:'shirtWhite',bottom:'jeans',shoes:'skirtKhaki',bag:'skirtKhaki',acc:'skirtKhaki'};
  const canGen=()=>{const k=key();return !!k&&!k.startsWith('sk-ant-')};
- async function imgEdit(prompt,images,size){const k=key();
+ /* 送出前統一轉成 PNG（避免 webp/未知格式被拒），太大就縮到 1536 */
+ async function asPng(b){try{const bmp=await createImageBitmap(b);const s=Math.min(1,1536/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/png'))}catch(e){return b}}
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ async function imgEdit(prompt,images0,size){const k=key();const images=[];for(const [b,nm] of images0)images.push([await asPng(b),nm]);let waits=0,generic=false;
   let mi=+localStorage.getItem('od:imgModel')||0;const drop=new Set();
-  for(let n=0;n<10;n++){if(mi>=IM.length)throw new Error('這把金鑰沒有可用的生圖模型');
-   const fd=new FormData();fd.append('model',IM[mi]);fd.append('prompt',prompt);for(const [b,nm] of images)fd.append('image[]',b,nm+'.'+((b.type||'image/png').split('/')[1]||'png'));
+  for(let n=0;n<14;n++){if(mi>=IM.length)throw new Error('這把金鑰沒有可用的生圖模型');
+   const fd=new FormData();fd.append('model',IM[mi]);fd.append('prompt',prompt);for(const [b,nm] of images)fd.append('image[]',b,nm+'.png');
    for(const [a,v] of [['size',size],['quality','medium'],['background','transparent'],['output_format','png'],['input_fidelity','high']])if(!drop.has(a)&&!drop.has('*'+a))fd.append(a,v);
    let r;try{r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+k},body:fd})}catch(e){throw Object.assign(new Error('offline'),{offline:true})}
    const j=await r.json().catch(()=>({}));
@@ -756,6 +759,8 @@ ${cat}
    if(param==='model'||/model/i.test(msg)&&/(exist|not found|support|access)/i.test(msg)){mi++;continue}
    if(['size','quality','background','output_format','input_fidelity'].includes(param)&&!drop.has(param)){drop.add(param);continue}
    if(/input_fidelity/i.test(msg)&&!drop.has('input_fidelity')){drop.add('input_fidelity');continue}
+   if((r.status===429||r.status>=500)&&waits<4){waits++;const ra=+r.headers.get('retry-after')||0;await sleep(Math.min(60,Math.max(ra,8*waits))*1000);continue}
+   if(r.status===400&&!generic&&!drop.has('input_fidelity')){generic=true;drop.add('input_fidelity');continue}
    throw Object.assign(new Error(r.status+' '+msg),{status:r.status})}
   throw new Error('重試太多次')}
  async function genIcon(it,charBlob){
@@ -844,7 +849,7 @@ $('mine').addEventListener('change',e=>{const id=e.target.dataset.mn;if(!id||!cl
 let rfBusy=false;
 const rfDays=()=>Object.keys(log).sort().filter(k=>log[k].img&&!(prefs.face?log[k].img===prefs.face.img:k==='2026-12-07'));
 function renderRf(){const n=rfDays().length,u=Object.keys(log).filter(k=>log[k].prevImg).length;
- $('rfInfo').textContent=`把 ${n} 天的照片角色圖改成標準臉（${prefs.face?prefs.face.day:'12/7'}），穿搭、髮型、動作不變。每張約 1 分鐘，會用到 OpenAI 生圖費用。舊圖會保留，可以還原。`;
+ $('rfInfo').textContent=`把 ${n} 天的照片角色圖改成標準臉（${prefs.face?prefs.face.day:'12/7'}），穿搭、髮型、動作不變。一張一張跑，每張約 1 分鐘，會用到 OpenAI 生圖費用。舊圖會保留，可以還原。`;
  $('rfGo').disabled=rfBusy||!n;$('rfUndo').hidden=rfBusy||!u}
 async function rfOne(k,refs){const o=log[k];let u=imgSrc(o.img);if(u.startsWith('https://raw.githubusercontent.com/'))u+='?ai='+Date.now();
  const cur0=await (await fetch(u,{cache:'no-store'})).blob();const out=await AI.genRefresh(cur0,refs);
@@ -852,9 +857,9 @@ async function rfOne(k,refs){const o=log[k];let u=imgSrc(o.img);if(u.startsWith(
  const n=log[k];if(!n||n.img!==o.img)return;log[k]=clean({...n,prevImg:n.img,piw:n.iw,pih:n.ih,img:ref,iw:p.w,ih:p.h,savedAt:Date.now()});persist();markDirty();if(k===cur){pickDraft();wear()}}
 $('rfGo').onclick=async()=>{if(rfBusy)return;if(!AI.canGen()){$('rfStat').textContent='需要 OpenAI 金鑰（sk-…）';return}
  const days=rfDays();rfBusy=true;renderRf();let done=0,fail=0;const refs=await charRefs();
- const show=()=>{$('rfStat').textContent=`重生中 ${done+fail}/${days.length}${fail?`（${fail} 張失敗）`:''}…可以關掉視窗，請不要關掉 App`};show();
- const q=[...days];await Promise.all([0,1].map(async()=>{while(q.length){const k=q.shift();try{await rfOne(k,refs);done++}catch(e){console.error('rf',k,e);fail++;if(e.status===401||e.status===429){q.length=0}}show();render()}}));
- rfBusy=false;$('rfStat').textContent=`完成：重生了 ${done} 張${fail?`，${fail} 張失敗（可以再按一次重試）`:''}`;renderRf();talk(`${done} 天的角色圖都換成標準臉了 ✨`)};
+ let lastErr='';const show=()=>{$('rfStat').textContent=`重生中 ${done+fail}/${days.length}${fail?`（${fail} 張失敗）`:''}…可以關掉視窗，請不要關掉 App`};show();
+ const q=[...days];while(q.length){const k=q.shift();try{await rfOne(k,refs);done++}catch(e){console.error('rf',k,e);fail++;lastErr=(e.offline?'連不到 OpenAI（離線）':String(e.message||e)).slice(0,200);if(e.status===401){q.length=0}}show();render()}
+ rfBusy=false;$('rfStat').textContent=`完成：重生了 ${done} 張${fail?`，${fail} 張失敗（可以再按一次重試）。錯誤訊息：${lastErr}`:''}`;renderRf();talk(`${done} 天的角色圖都換成標準臉了 ✨`)};
 $('rfUndo').onclick=()=>{let n=0;for(const k in log){const o=log[k];if(o.prevImg){log[k]=clean({...o,img:o.prevImg,iw:o.piw,ih:o.pih,prevImg:undefined,savedAt:Date.now()});delete log[k].prevImg;n++}}persist();markDirty();pickDraft();wear();render();renderRf();$('rfStat').textContent=`已還原 ${n} 張`};
 $('pstar').onclick=()=>{if(!draft.img||!/^gh:/.test(draft.img))return;if(prefs.face&&prefs.face.img===draft.img){talk('這張已經是標準臉囉');return}prefs.face={img:draft.img,day:cur,t:Date.now()};savePrefs();markDirty();render();talk('之後生成的臉都會照這張 ⭐')};
 $('pai').onclick=()=>{if(!draft.img)return;const s=imgSrc(draft.img);runDetect(s.startsWith('https://raw.githubusercontent.com/')?s+'?ai='+Date.now():s)};

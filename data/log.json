@@ -129,7 +129,7 @@
   },
   "2026-12-11": {
    "note": "",
-   "savedAt": 1797264766610,
+   "savedAt": 1797267318260,
    "top": {
     "id": "teeWhite",
     "c": "white"
@@ -142,9 +142,12 @@
     "id": "hairLong",
     "c": "hair"
    },
-   "img": "gh:images/days/2026-12-11-mxnh14jt.png",
-   "iw": 367,
+   "img": "gh:images/days/2026-12-11-mxnik0ep.png",
+   "iw": 357,
    "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-11-mxnh14jt.png",
+   "piw": 367,
+   "pih": 1000,
    "items": [
     "pantsBlack",
     "cmxm4gjfs0",

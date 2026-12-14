@@ -120,6 +120,26 @@
     "cmxm4gjfs0",
     "cmxm40gdn1"
    ]
+  },
+  "2026-12-11": {
+   "note": "",
+   "savedAt": 1797264757845,
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-11-mxnh14jt.png",
+   "iw": 367,
+   "ih": 1000,
+   "items": []
   }
  },
  "deleted": {

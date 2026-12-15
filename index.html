@@ -81,7 +81,8 @@ h1{font-size:20px;font-weight:900;margin:0;flex:1;letter-spacing:.02em}
 @keyframes hop{0%{transform:scale(1.04,.94)}35%{transform:translateY(-12%) scale(.97,1.04)}70%{transform:translateY(0) scale(1.03,.96)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.bob,.actor.walk .bob,#me *{animation:none!important}.actor{transition:none}}
 .hint{z-index:3}
-.pend{position:absolute;top:12px;right:12px;max-width:52%;z-index:3;background:var(--card);border-radius:12px;padding:4px 10px;font-size:13px;color:var(--mut);box-shadow:0 2px 8px #0001}
+.wx{position:absolute;top:12px;right:12px;z-index:4;border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:14px;font-weight:600;box-shadow:0 2px 8px #0001;min-height:32px}.wx small{font-weight:400;color:var(--mut);margin-left:4px}
+.pend{position:absolute;top:52px;right:12px;max-width:52%;z-index:3;background:var(--card);border-radius:12px;padding:4px 10px;font-size:13px;color:var(--mut);box-shadow:0 2px 8px #0001}
 .hint{position:absolute;left:16px;right:16px;bottom:10px;text-align:center;font-size:13px;color:var(--ink);opacity:.62;pointer-events:none}
 .badge{z-index:3;position:absolute;top:12px;left:12px;background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;box-shadow:0 2px 8px #0001}
 .badge.ok{background:var(--acc);color:var(--accInk)}
@@ -208,6 +209,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
     <div class="floor"></div>
     <div class="actor" id="actor"><div class="say" id="say"></div><div class="bob" id="bob"><svg id="me" viewBox="0 0 200 440" role="img" aria-label="我的角色"></svg><img id="pic" alt="我的角色" draggable="false" hidden></div><div class="shadow"></div></div>
     <div class="hint" id="hint">點一下跟她打招呼</div>
+    <button class="wx" id="wx" type="button" hidden aria-label="當天天氣，點一下更新位置"></button>
     <div class="pend" id="pend" hidden>這套還沒有角色圖，先顯示基本造型（可以上傳照片角色圖）</div>
   </div>
   <section class="panel">
@@ -251,7 +253,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-14e</p>
+  <p class="smut">版本 2026-12-15a</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -325,7 +327,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const ok=(o,k)=>o[k]&&ITEMS[o[k].id]&&ITEMS[o[k].id].cat===k;
 const okImg=s=>typeof s==='string'&&(/^gh:images\/[\w.\/-]+$/.test(s)||/^\/_blob\/[\w.-]+$/.test(s)||/^https:\/\//.test(s)||/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<900000);
 const valid=o=>o&&typeof o==='object'&&['top','bottom'].every(k=>ok(o,k));
-const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;if(okImg(o.prevImg)&&o.prevImg!==o.img){r.prevImg=o.prevImg;r.piw=+o.piw||r.iw;r.pih=+o.pih||r.ih}r.items=Array.isArray(o.items)?[...new Set(o.items.map(alias).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
+const okW=w=>w&&typeof w==='object'&&isFinite(w.hi)&&isFinite(w.lo);
+const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};if(okW(o.w))r.w={hi:Math.round(+o.w.hi),lo:Math.round(+o.w.lo),c:+o.w.c||0,...(isFinite(o.w.p)?{p:Math.round(+o.w.p)}:{})};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;if(okImg(o.prevImg)&&o.prevImg!==o.img){r.prevImg=o.prevImg;r.piw=+o.piw||r.iw;r.pih=+o.pih||r.ih}r.items=Array.isArray(o.items)?[...new Set(o.items.map(alias).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
 
 let log={},cur=ymd(new Date()),draft=clone(DEF),cat='top',tab='dress',db=null,col=null,cloud=false;
 let vm=parse(cur);vm.setDate(1);
@@ -337,7 +340,7 @@ const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(log));localStorage
 function pickDraft(){
  if(log[cur]){draft=clone(log[cur]);$('note').value=log[cur].note||'';return}
  const prev=Object.keys(log).filter(k=>k<cur).sort().pop();
- draft=clone(prev?clean(log[prev]):DEF);delete draft.note;delete draft.savedAt;delete draft.img;delete draft.iw;delete draft.ih;delete draft.items;$('note').value='';
+ draft=clone(prev?clean(log[prev]):DEF);delete draft.note;delete draft.savedAt;delete draft.w;delete draft.img;delete draft.iw;delete draft.ih;delete draft.items;$('note').value='';
 }
 const same=(a,b)=>a&&b&&CATS.every(([k])=>a[k].id===b[k].id&&a[k].c===b[k].c)&&(a.img||'')===(b.img||'')&&String(a.items||'')===String(b.items||'')&&(a.note||'')===(b.note||'');
 
@@ -456,6 +459,28 @@ function renderDress(){
  $('rail').innerHTML=Object.entries(ITEMS).filter(([,v])=>v.cat===cat&&(draft.img||!v.custom)).map(([id,v])=>`<button class="item${v.none?' none':''}" data-id="${id}" aria-pressed="${draft.img?(draft.items||[]).includes(id):draft[cat].id===id}">${icon(id,v.c,v.stripe)}<span>${label({id,c:v.c})}</span></button>`).join('');
  $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：還沒標記單品。按「✨ AI 辨識單品」自動勾選，或自己在上面點選'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;$('pai').hidden=!draft.img;$('pstar').hidden=!draft.img||!/^gh:/.test(draft.img);$('pstar').textContent=prefs.face&&prefs.face.img===draft.img?'⭐ 目前的標準臉':'⭐ 設為標準臉';$('taghint').hidden=!draft.img;
 }
+/* ---------- 當天天氣（Open-Meteo，免金鑰；位置用手機定位，拒絕時用台北） ---------- */
+const WX=(()=>{
+ const LK='od:loc',CK2='od:wx';let loc=null,cache={days:{},at:0},busy=false;
+ try{loc=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}try{cache=JSON.parse(localStorage.getItem(CK2)||'null')||cache}catch(e){}
+ const TPE={lat:25.04,lon:121.56,name:'台北'};
+ const icon=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌦️':'⛈️';
+ const text=w=>`${icon(w.c)} ${w.lo}–${w.hi}°C${w.p>=30?` ☔${w.p}%`:''}`;
+ const get=k=>cache.days&&cache.days[k];
+ function locate(force){return new Promise(res=>{if(loc&&!force)return res(loc);if(!navigator.geolocation){loc=TPE;return res(loc)}
+  navigator.geolocation.getCurrentPosition(p=>{loc={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),name:''};localStorage.setItem(LK,JSON.stringify(loc));res(loc)},()=>{loc=loc||TPE;res(loc)},{timeout:10000,maximumAge:36e5})})}
+ async function load(force){if(busy)return;busy=true;try{const l=await locate(force);
+  if(!force&&cache.at>Date.now()-3*36e5&&cache.lat===l.lat&&cache.lon===l.lon&&get(cur)){busy=false;return}
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&past_days=92&forecast_days=16`;
+  const j=await (await fetch(u)).json();const d=j.daily;if(!d||!d.time)throw 0;const days={};
+  d.time.forEach((t,i)=>{if(d.temperature_2m_max[i]==null)return;days[t]={hi:Math.round(d.temperature_2m_max[i]),lo:Math.round(d.temperature_2m_min[i]),c:d.weather_code[i]||0,...(d.precipitation_probability_max&&d.precipitation_probability_max[i]!=null?{p:d.precipitation_probability_max[i]}:{})}});
+  cache={days,at:Date.now(),lat:l.lat,lon:l.lon,name:l.name||''};localStorage.setItem(CK2,JSON.stringify(cache));
+  /* 已存但還沒有天氣的日子補上 */
+  let ch=false;for(const k in log)if(!log[k].w&&days[k]&&k<=ymd(new Date())){log[k]=clean({...log[k],w:days[k]});ch=true}if(ch){persist();markDirty()}
+ }catch(e){console.warn('wx',e)}busy=false;show();if(tab==='cal')renderCal()}
+ function show(){const b=$('wx');if(!b)return;const w=(log[cur]&&log[cur].w)||get(cur);b.hidden=!w;if(w)b.innerHTML=text(w)+(loc===TPE||(loc&&loc.name)?`<small>${(loc&&loc.name)||''}</small>`:'')}
+ return {load,show,get,text,TPE};
+})();
 function renderHead(){
  const d=parse(cur),t=ymd(new Date());
  $('dtext').textContent=cur===t?'今天':(d.getMonth()+1)+'月'+d.getDate()+'日';
@@ -465,6 +490,7 @@ function renderHead(){
  $('save').disabled=!!saved&&same(saved,now);$('save').textContent=saved?(same(saved,now)?'已儲存':'更新穿搭'):'儲存穿搭';
  $('del').hidden=!saved;
  $('store').textContent=syncText();
+ WX.show();
 }
 const picOf=o=>{const k=sig(o);return DIM[k]?k:null};
 const thumb=(o,cls)=>{if(o.img)return `<img class="${cls}" src="${esc(imgSrc(o.img))}" alt="" loading="lazy">`;const k=picOf(o);return k?`<img class="${cls}" src="pics/t/${k}.webp" alt="" loading="lazy">`:''};
@@ -483,7 +509,7 @@ function renderCal(){
  h+='</div>';
  const o=selDay&&log[selDay];
  if(o){const d=parse(selDay);
-  h+=`<div class="detail">${bigPic(o)}<div><h4>${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}</h4><p>${esc(names(o))}${o.note?'<br>📝 '+esc(o.note):''}</p><div class="btns"><button class="btn2" data-edit="${selDay}">修改這天</button>${selDay!==t?`<button class="btn2 pri" data-copy="${selDay}">今天也穿這套</button>`:''}</div></div></div>`}
+  h+=`<div class="detail">${bigPic(o)}<div><h4>${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}</h4><p>${esc(names(o))}${(o.w||WX.get(selDay))?'<br>'+WX.text(o.w||WX.get(selDay)):''}${o.note?'<br>📝 '+esc(o.note):''}</p><div class="btns"><button class="btn2" data-edit="${selDay}">修改這天</button>${selDay!==t?`<button class="btn2 pri" data-copy="${selDay}">今天也穿這套</button>`:''}</div></div></div>`}
  else h+=cnt?'<p class="sum">點有角色的日期可以看那天的穿搭；點空白日期可以補記錄。</p>':'<p class="empty">這個月還沒有紀錄。到「換裝」選好衣服，按「儲存穿搭」就會出現在這裡。</p>';
  $('v-cal').innerHTML=h;
 }
@@ -540,7 +566,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('.panel,.savebar
 let autoSaveDay=null;
 const saveNow=()=>$('save').onclick();
 $('save').onclick=async()=>{
- const k=cur,o=clean({...draft,note:$('note').value.trim(),savedAt:Date.now()});log[k]=o;delete dels[k];persist();markDirty();render();
+ const k=cur,o=clean({...draft,note:$('note').value.trim(),savedAt:Date.now(),w:(log[k]&&log[k].w)||WX.get(k)||draft.w});log[k]=o;delete dels[k];persist();markDirty();render();
 };
 $('del').onclick=()=>{const k=cur;delete log[k];dels[k]=Date.now();persist();markDirty();pickDraft();wear();render()};
 
@@ -617,6 +643,7 @@ $('cImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!navigator.serviceWorker.controller)return;reloaded=true;location.reload()})}
 pickDraft();render();wear();
 sync();
+WX.load();$('wx').onclick=()=>{talk('更新天氣中…');WX.load(true)};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')WX.load()});
 /* ---------- photo character upload ---------- */
 $('pup').onclick=()=>$('pfile').click();
 $('pclr').onclick=()=>{delete draft.img;delete draft.iw;delete draft.ih;delete draft.items;wear();render()};

@@ -253,7 +253,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-16a</p>
+  <p class="smut">版本 2026-12-16b</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -880,7 +880,7 @@ function renderRf(){const n=rfDays().length,u=Object.keys(log).filter(k=>log[k].
 async function rfOne(k,refs){const o=log[k];let u=imgSrc(o.img);if(u.startsWith('https://raw.githubusercontent.com/'))u+='?ai='+Date.now();
  const cur0=await (await fetch(u,{cache:'no-store'})).blob();const out=await AI.genRefresh(cur0,refs);
  const p=await prepImg(out,1000,.85);let ref=null;if(GH.ready()){ref=await GH.putImage(k,p.blob)}else{const q=await prepImg(out,480,.78);ref=q.canvas.toDataURL('image/webp',.78);p.w=q.w;p.h=q.h}
- const n=log[k];if(!n||n.img!==o.img)return;log[k]=clean({...n,prevImg:n.img,piw:n.iw,pih:n.ih,img:ref,iw:p.w,ih:p.h,savedAt:Date.now()});persist();markDirty();if(k===cur){pickDraft();wear()}}
+ const n=log[k];if(!n||n.img!==o.img)return;log[k]=clean({...n,prevImg:n.prevImg||n.img,piw:n.prevImg?n.piw:n.iw,pih:n.prevImg?n.pih:n.ih,img:ref,iw:p.w,ih:p.h,savedAt:Date.now()});persist();markDirty();if(k===cur){pickDraft();wear()}}
 $('rfGo').onclick=async()=>{if(rfBusy)return;if(!AI.canGen()){$('rfStat').textContent='需要 OpenAI 金鑰（sk-…）';return}
  const days=rfDays();rfBusy=true;renderRf();let done=0,fail=0;const refs=await charRefs();
  let lastErr='';const show=()=>{$('rfStat').textContent=`重生中 ${done+fail}/${days.length}${fail?`（${fail} 張失敗）`:''}…可以關掉視窗，請不要關掉 App`};show();

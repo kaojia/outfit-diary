@@ -219,7 +219,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
       <button role="tab" aria-selected="false" data-tab="stats">統計</button>
     </div>
     <div id="v-dress">
-      <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="preal" type="button">📸 實拍照生成</button><button class="btn2" id="ptxt" type="button">✍️ 打字生成</button><input type="file" id="prealf" accept="image/*" hidden><button class="btn2" id="pai" type="button" hidden>✨ AI 辨識</button><button class="btn2" id="pstar" type="button" hidden>⭐ 設為標準臉</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
+      <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="preal" type="button">📸 實拍照生成</button><button class="btn2" id="ptxt" type="button">✍️ 打字生成</button><input type="file" id="prealf" accept="image/*" hidden><button class="btn2" id="pai" type="button" hidden>✨ AI 辨識</button><button class="btn2" id="pstar" type="button" hidden>⭐ 設為標準臉</button><button class="btn2" id="pre1" type="button" hidden>🔁 用標準重生這天</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
       <p class="taghint" id="taghint" hidden>👇 勾選今天穿了哪些單品（可複選），或按「✨ AI 辨識單品」自動勾</p><div class="rail" id="rail"></div>
       <p class="sum" id="sum"></p>
     </div>
@@ -253,7 +253,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-15a</p>
+  <p class="smut">版本 2026-12-16a</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -314,6 +314,7 @@ function saveCloset(){try{localStorage.setItem(CK,JSON.stringify(closet))}catch(
 let closetDirty=applyCloset();
 /* 偏好設定（標準臉），同步在 log.json 的 prefs */
 let prefs={};try{prefs=JSON.parse(localStorage.getItem('od:prefs')||'{}')||{}}catch(e){}
+let rfBusy=false;
 function savePrefs(){try{localStorage.setItem('od:prefs',JSON.stringify(prefs))}catch(e){}}
 
 const WD='日一二三四五六';
@@ -457,7 +458,7 @@ function renderDress(){
  const CL=draft.img?TAGCATS:CATS;if(!CL.some(([k])=>k===cat))cat='top';
  $('cats').innerHTML=CL.map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
  $('rail').innerHTML=Object.entries(ITEMS).filter(([,v])=>v.cat===cat&&(draft.img||!v.custom)).map(([id,v])=>`<button class="item${v.none?' none':''}" data-id="${id}" aria-pressed="${draft.img?(draft.items||[]).includes(id):draft[cat].id===id}">${icon(id,v.c,v.stripe)}<span>${label({id,c:v.c})}</span></button>`).join('');
- $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：還沒標記單品。按「✨ AI 辨識單品」自動勾選，或自己在上面點選'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;$('pai').hidden=!draft.img;$('pstar').hidden=!draft.img||!/^gh:/.test(draft.img);$('pstar').textContent=prefs.face&&prefs.face.img===draft.img?'⭐ 目前的標準臉':'⭐ 設為標準臉';$('taghint').hidden=!draft.img;
+ $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：還沒標記單品。按「✨ AI 辨識單品」自動勾選，或自己在上面點選'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;$('pai').hidden=!draft.img;$('pstar').hidden=!draft.img||!/^gh:/.test(draft.img);$('pre1').hidden=!draft.img||!log[cur]||log[cur].img!==draft.img||(prefs.face?prefs.face.img===draft.img:cur==='2026-12-07')||rfBusy;$('pstar').textContent=prefs.face&&prefs.face.img===draft.img?'⭐ 目前的標準臉':'⭐ 設為標準臉';$('taghint').hidden=!draft.img;
 }
 /* ---------- 當天天氣（Open-Meteo，免金鑰；位置用手機定位，拒絕時用台北） ---------- */
 const WX=(()=>{
@@ -698,7 +699,7 @@ $('txtGo').onclick=async()=>{const desc=$('txtIn').value.trim();if(!desc){$('txt
 $('preal').onclick=()=>{if(!AI.canGen()){fillSet();sd.showModal();$('cAiStat').textContent='實拍照生成需要 OpenAI 金鑰（sk-…）';return}$('prealf').click()};
 async function shrink(file,max){const bmp=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 /* 參考圖：App 衣櫃裡同一個角色（目前選的髮型、正面站直），讓生成圖的比例、姿勢、大小和衣櫃圖一致 */
-/* 參考圖：[標準臉特寫, 標準臉全身（預設 12/7，也決定預設髮型）, 衣櫃角色（頭身比例、在畫面的大小）] */
+/* 參考圖：[標準臉特寫, 標準全身（預設 12/7：臉、預設髮型）, 衣櫃角色（頭身比例：大頭Q版）] */
 const stdSrc=()=>{const f=prefs.face;if(f&&okImg(f.img)){const u=imgSrc(f.img);return u.startsWith('https://raw.githubusercontent.com/')?u+'?ai=1':u}return 'pics/std-full.webp'};
 async function faceCrop(blob){const bmp=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const x=c.getContext('2d');x.drawImage(bmp,0,0);
  const W=c.width,H=c.height,d=x.getImageData(0,0,W,Math.round(H*.2)).data;let l=W,r=-1;for(let y=0;y<Math.round(H*.2);y+=2)for(let xx=0;xx<W;xx+=2)if(d[(y*W+xx)*4+3]>40){if(xx<l)l=xx;if(xx>r)r=xx}
@@ -794,32 +795,31 @@ ${cat}
   const ref=await (await fetch('pics/i-'+REF[it.cat]+'.webp')).blob();
   const prompt=`Image 1 shows a character wearing an outfit. Make a product icon of ONLY this one item from her outfit: "${it.name}" (${CATEN[it.cat]}). Show the item by itself, front view, centered, filling most of the square — no person, no face, no hair, no skin, no hanger, no other clothes. Copy the item's real colour, fabric, pattern and details from image 1. Use exactly the same soft 3D render style, lighting, angle and framing as the clothing icon in image 2. Transparent background. No text.`;
   return imgEdit(prompt,[[charBlob,'character'],[ref,'style']],'1024x1024')}
- const SAME=`Images A, B and C show ONE avatar character:
-- Image A (face close-up) is the STANDARD FACE. Copy her face exactly: face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush, skin tone. She must be instantly recognisable as the same person; do not redesign, beautify or change the face.
-- Image B is the same character full body: match her hair colour and her default hairstyle from here.
-- Image C is ONLY for body proportions and size: match its head size, head-to-body ratio, body shape and how much of the canvas the character fills (full body from the top of the hair to the shoes, centered).
-Keep the soft glossy 3D chibi render style and lighting of images A–C. Keep the face facing mostly toward the viewer.`;
  async function genOutfit(photo,refs){
-  const prompt=`Image 1 is a real photo of a person's outfit today. ${SAME.replace('Images A, B and C','Images 2, 3 and 4').replace(/Image A/g,'Image 2').replace(/Image B/g,'Image 3').replace(/Image C/g,'Image 4').replace('images A–C','images 2–4')}
+  const prompt=`Image 1 is a real photo of a person's outfit today. Image 2 is the STANDARD FACE close-up of her 3D chibi avatar, image 3 is the same avatar full body (standard hair colour and default hair), and image 4 is the BODY REFERENCE for proportions.
 Create ONE new image of this avatar dressed and styled like the person in image 1.
-Copy from image 1: the hairstyle (length, waves or straight, bangs, ponytail, bun, clips — keep the hair colour from image 3), the pose and gesture as a cute full-body pose, every clothing item with its colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals.
-Fully transparent background, no ground shadow. Do not copy the photo's background, mirror, phone, the real person's face or other people. No text, no logos.`;
-  return imgEdit(prompt,[[photo,'photo'],[refs[0],'face'],[refs[1],'standard'],[refs[2],'proportions']],'1024x1536')}
+Face: copy image 2 exactly — face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush, skin tone. Do not redesign or beautify the face.
+Body proportions: copy image 4 (the BODY REFERENCE) exactly — big chibi head, head-to-body ratio, short cute body, leg length — and fill the canvas the same way as image 4. Image 3 is only for face and hair; do NOT use its taller, slimmer body or smaller head.
+Copy from image 1: the hairstyle (length, waves or straight, bangs, ponytail, bun, clips — hair colour as in image 3), the pose and gesture as a cute full-body pose, every clothing item with its colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals.
+Soft glossy 3D chibi render style and lighting as in images 2–3. Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. Do not copy the photo's background, mirror, phone, the real person's face or other people. No text, no logos.`;
+  return imgEdit(prompt,[[photo,'photo'],[refs[0],'face'],[refs[1],'standard'],[refs[2],'body']],'1024x1536')}
  async function genText(desc,refs){
-  const prompt=`${SAME.replace('Images A, B and C','Images 1, 2 and 3').replace(/Image A/g,'Image 1').replace(/Image B/g,'Image 2').replace(/Image C/g,'Image 3').replace('images A–C','images 1–3')}
+  const prompt=`Image 1 is the STANDARD FACE close-up of a 3D chibi avatar, image 2 is the same avatar full body (standard hair colour and default hairstyle), and image 3 is the BODY REFERENCE for proportions.
 Create ONE new image of this avatar wearing the outfit described below.
-Hairstyle: use the one in the description if it mentions one; otherwise use exactly the hairstyle from image 2. Pose: use the one in the description if it mentions one; otherwise a natural cute full-body pose.
+Face: copy image 1 exactly — face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush, skin tone. Do not redesign or beautify the face.
+Body proportions: copy image 3 (the BODY REFERENCE) exactly — big chibi head, head-to-body ratio, short cute body, leg length — and fill the canvas the same way as image 3. Image 2 is only for face and hair; do NOT use its taller, slimmer body or smaller head.
+Hairstyle: use the one in the description if it mentions one; otherwise exactly the hairstyle from image 2. Pose: use the one in the description if it mentions one; otherwise a natural cute full-body pose.
 Dress her in exactly what the description says (clothes, colours, fabrics, fit, shoes, bag, glasses, jewellery, watch, hat). If shoes are not mentioned, use cream puffy slide sandals. Do not add items that are not described, except plain basics needed to complete a normal outfit.
-Fully transparent background, no ground shadow. No text, no logos.
+Soft glossy 3D chibi render style and lighting as in images 1–2. Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. No text, no logos.
 
 Outfit description (Traditional Chinese): ${desc}`;
-  return imgEdit(prompt,[[refs[0],'face'],[refs[1],'standard'],[refs[2],'proportions']],'1024x1536')}
+  return imgEdit(prompt,[[refs[0],'face'],[refs[1],'standard'],[refs[2],'body']],'1024x1536')}
  async function genRefresh(day,refs){
-  const prompt=`Image 1 is an existing picture of a 3D chibi avatar. Image 2 is a close-up of the STANDARD FACE of this same avatar, and image 3 is the standard avatar full body.
+  const prompt=`Image 1 is an existing picture of a 3D chibi avatar. Image 2 is a close-up of the STANDARD FACE of this same avatar, image 3 is the standard avatar full body (hair colour), and image 4 is the BODY REFERENCE for proportions.
 Redraw image 1 so her face is exactly the standard face from image 2: face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush and skin tone. Use the hair colour of image 3. Do not redesign or beautify the face.
-Keep EVERYTHING ELSE from image 1 the same: hairstyle and hair length, pose and gesture, body proportions, every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding. Keep the soft glossy 3D chibi render style.
+Body proportions: copy image 4 (the BODY REFERENCE) exactly — big chibi head, head-to-body ratio, short cute body, leg length — and fill the canvas the same way as image 4. Image 3 is only for face and hair; do NOT use its taller, slimmer body or smaller head. Keep EVERYTHING ELSE from image 1 the same: hairstyle and hair length, pose and gesture, every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding. Keep the soft glossy 3D chibi render style.
 Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. No text, no logos.`;
-  return imgEdit(prompt,[[day,'current'],[refs[0],'face'],[refs[1],'standard']],'1024x1536')}
+  return imgEdit(prompt,[[day,'current'],[refs[0],'face'],[refs[1],'standard'],[refs[2],'body']],'1024x1536')}
  return {key,setKey,detect,genIcon,genOutfit,genText,genRefresh,canGen};
 })();
 /* 生成好的圖：裁掉透明邊、補成正方形 192px，存到 GitHub（images/items/）或裝置 */
@@ -873,7 +873,6 @@ $('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(d.md){if(delArm!==d.md){delArm=d.md;renderMine();return}delArm=null;closet[d.md]={...closet[d.md],del:1,t:Date.now()};saveCloset();applyCloset();for(const k in log)log[k]=clean(log[k]);if(draft.items)draft.items=draft.items.filter(id=>ITEMS[id]);persist();markDirty();renderMine();render()}});
 $('mine').addEventListener('change',e=>{const id=e.target.dataset.mn;if(!id||!closet[id])return;const v=e.target.value.trim();if(!v)return;closet[id]={...closet[id],name:v.slice(0,20),t:Date.now()};saveCloset();applyCloset();markDirty();render()});
 /* 用標準臉把已存的照片日角色圖重生一輪；舊圖留在 prevImg，可一鍵還原 */
-let rfBusy=false;
 const rfDays=()=>Object.keys(log).sort().filter(k=>log[k].img&&!(prefs.face?log[k].img===prefs.face.img:k==='2026-12-07'));
 function renderRf(){const n=rfDays().length,u=Object.keys(log).filter(k=>log[k].prevImg).length;
  $('rfInfo').textContent=`把 ${n} 天的照片角色圖改成標準臉（${prefs.face?prefs.face.day:'12/7'}），穿搭、髮型、動作不變。一張一張跑，每張約 1 分鐘，會用到 OpenAI 生圖費用。舊圖會保留，可以還原。`;
@@ -888,6 +887,9 @@ $('rfGo').onclick=async()=>{if(rfBusy)return;if(!AI.canGen()){$('rfStat').textCo
  const q=[...days];while(q.length){const k=q.shift();try{await rfOne(k,refs);done++}catch(e){console.error('rf',k,e);fail++;lastErr=(e.offline?'連不到 OpenAI（離線）':String(e.message||e)).slice(0,200);if(e.status===401){q.length=0}}show();render()}
  rfBusy=false;$('rfStat').textContent=`完成：重生了 ${done} 張${fail?`，${fail} 張失敗（可以再按一次重試）。錯誤訊息：${lastErr}`:''}`;renderRf();talk(`${done} 天的角色圖都換成標準臉了 ✨`)};
 $('rfUndo').onclick=()=>{let n=0;for(const k in log){const o=log[k];if(o.prevImg){log[k]=clean({...o,img:o.prevImg,iw:o.piw,ih:o.pih,prevImg:undefined,savedAt:Date.now()});delete log[k].prevImg;n++}}persist();markDirty();pickDraft();wear();render();renderRf();$('rfStat').textContent=`已還原 ${n} 張`};
+$('pre1').onclick=async()=>{if(!AI.canGen()){fillSet();sd.showModal();$('cAiStat').textContent='需要 OpenAI 金鑰（sk-…）';return}const k=cur,b=$('pre1');rfBusy=true;b.disabled=true;b.textContent='✨ 重生中…';talk('用標準臉和比例重畫這天，大約 1 分鐘');
+ try{await rfOne(k,await charRefs());talk('重生好了 ✨ 不喜歡可以到 ⚙︎ 還原')}catch(e){console.error('re1',e);talk(e.offline?'連不到 OpenAI，稍後再試':'重生失敗：'+String(e.message||e).slice(0,80))}
+ rfBusy=false;b.disabled=false;b.textContent='🔁 用標準重生這天';render()};
 $('pstar').onclick=()=>{if(!draft.img||!/^gh:/.test(draft.img))return;if(prefs.face&&prefs.face.img===draft.img){talk('這張已經是標準臉囉');return}prefs.face={img:draft.img,day:cur,t:Date.now()};savePrefs();markDirty();render();talk('之後生成的臉都會照這張 ⭐')};
 $('pai').onclick=()=>{if(!draft.img)return;const s=imgSrc(draft.img);runDetect(s.startsWith('https://raw.githubusercontent.com/')?s+'?ai='+Date.now():s)};
 $('cAiSave').onclick=()=>{const v=$('cAi').value.trim();if(!v||/^•+$/.test(v)){$('cAiStat').textContent='請貼上金鑰';return}AI.setKey(v);$('cAi').value='••••••••';$('cAiStat').textContent='金鑰存好了';};

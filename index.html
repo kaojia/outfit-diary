@@ -255,7 +255,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-17d</p>
+  <p class="smut">版本 2026-12-17e</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -797,31 +797,26 @@ ${cat}
   const ref=await (await fetch('pics/i-'+REF[it.cat]+'.webp')).blob();
   const prompt=`Image 1 shows a character wearing an outfit. Make a product icon of ONLY this one item from her outfit: "${it.name}" (${CATEN[it.cat]}). Show the item by itself, front view, centered, filling most of the square — no person, no face, no hair, no skin, no hanger, no other clothes. Copy the item's real colour, fabric, pattern and details from image 1. Use exactly the same soft 3D render style, lighting, angle and framing as the clothing icon in image 2. Transparent background. No text.`;
   return imgEdit(prompt,[[charBlob,'character'],[ref,'style']],'1024x1024')}
+ const BASE_RULES=`The FIRST image is the STANDARD avatar and it is the base picture: keep her body exactly as it is — same height, same head size, same neck, torso, arm and leg length (especially the lower legs: do not lengthen them), same shoulders and hips, same standing pose with both feet on the ground, same position and scale on the canvas, same camera angle. Do NOT redraw the body, do not change the proportions, do not make her lean or bend. Only replace what she wears (and the hairstyle if asked). Arms may move a little only to hold a bag or item.
+Face: keep it exactly the standard face (use the face close-up as reference) — face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush, skin tone. Do not redesign or beautify the face.
+Keep the soft glossy 3D chibi render style and lighting of the first image. Full body from the top of the hair to the shoes, portrait 2:3, framed exactly like the first image. Fully transparent background, no ground shadow. No text, no logos.`;
  async function genOutfit(photo,refs){
-  const prompt=`Image 1 is a real photo of a person's outfit today. Image 2 is the STANDARD FACE close-up of her 3D chibi avatar, and image 3 is the same avatar full body (the STANDARD: body proportions, hair colour and default hair); the LAST image is another example of the same standard body proportions.
-Create ONE new image of this avatar dressed and styled like the person in image 1.
-Face: copy image 2 exactly — face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush, skin tone. Do not redesign or beautify the face.
-Body proportions: copy image 3 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 3. Do not make the head bigger or smaller than in image 3. Match the STANDARD body exactly, with no exaggeration in either direction: the head (top of the hair to the chin) is about 21% of the full height — not bigger, not smaller; the legs are exactly as long as in the standard image — not longer, not stretched; same torso length, same width of shoulders and hips. Pose: she stands upright on both feet, facing forward or slightly turned, the whole body straight and fully visible — no leaning or bending forward, no crouching, sitting or squatting, no hands on knees, no extreme camera angle (those make the legs look longer or the body shorter). Arm and hand gestures may vary.
-Copy from image 1: the hairstyle (length, waves or straight, bangs, ponytail, bun, clips — hair colour as in image 3), the arm and hand gestures, every clothing item with its colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals.
-Soft glossy 3D chibi render style and lighting as in images 2–3. Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. Do not copy the photo's background, mirror, phone, the real person's face or other people. No text, no logos.`;
-  return imgEdit(prompt,[[photo,'photo'],[refs[0],'face'],[refs[1],'standard'],...refs.slice(2).map(r=>[r,'body'])],'1024x1536')}
+  const prompt=`Image 1 is the STANDARD 3D chibi avatar (base picture). Image 2 is a real photo of a person's outfit today. Image 3 is a close-up of the standard face.
+Edit image 1 so the avatar wears the outfit from image 2: every clothing item with its colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals. Hairstyle: copy it from image 2 (length, waves or straight, bangs, ponytail, bun, clips) but keep the hair colour of image 1. Ignore the pose, body shape and camera angle of image 2, and do not copy its background, mirror, phone, the real person's face or other people.
+${BASE_RULES}`;
+  return imgEdit(prompt,[[refs[1],'standard'],[photo,'photo'],[refs[0],'face']],'1024x1536')}
  async function genText(desc,refs){
-  const prompt=`Image 1 is the STANDARD FACE close-up of a 3D chibi avatar, and image 2 is the same avatar full body (the STANDARD: body proportions, hair colour and default hairstyle); the LAST image is another example of the same standard body proportions.
-Create ONE new image of this avatar wearing the outfit described below.
-Face: copy image 1 exactly — face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush, skin tone. Do not redesign or beautify the face.
-Body proportions: copy image 2 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 2. Do not make the head bigger or smaller than in image 2. Match the STANDARD body exactly, with no exaggeration in either direction: the head (top of the hair to the chin) is about 21% of the full height — not bigger, not smaller; the legs are exactly as long as in the standard image — not longer, not stretched; same torso length, same width of shoulders and hips. Pose: she stands upright on both feet, facing forward or slightly turned, the whole body straight and fully visible — no leaning or bending forward, no crouching, sitting or squatting, no hands on knees, no extreme camera angle (those make the legs look longer or the body shorter). Arm and hand gestures may vary.
-Hairstyle: use the one in the description if it mentions one; otherwise exactly the hairstyle from image 2. Arm and hand gestures: use the ones in the description if it mentions any; otherwise natural and cute.
-Dress her in exactly what the description says (clothes, colours, fabrics, fit, shoes, bag, glasses, jewellery, watch, hat). If shoes are not mentioned, use cream puffy slide sandals. Do not add items that are not described, except plain basics needed to complete a normal outfit.
-Soft glossy 3D chibi render style and lighting as in images 1–2. Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. No text, no logos.
+  const prompt=`Image 1 is the STANDARD 3D chibi avatar (base picture). Image 2 is a close-up of the standard face.
+Edit image 1 so the avatar wears exactly the outfit described below (clothes, colours, fabrics, fit, shoes, bag, glasses, jewellery, watch, hat). If shoes are not mentioned, use cream puffy slide sandals. Do not add items that are not described, except plain basics needed to complete a normal outfit. Hairstyle: use the one in the description if it mentions one; otherwise keep the hairstyle of image 1.
+${BASE_RULES}
 
 Outfit description (Traditional Chinese): ${desc}`;
-  return imgEdit(prompt,[[refs[0],'face'],[refs[1],'standard'],...refs.slice(2).map(r=>[r,'body'])],'1024x1536')}
+  return imgEdit(prompt,[[refs[1],'standard'],[refs[0],'face']],'1024x1536')}
  async function genRefresh(day,refs){
-  const prompt=`Image 1 is an existing picture of a 3D chibi avatar. Image 2 is a close-up of the STANDARD FACE of this same avatar, and image 3 is the standard avatar full body (body proportions and hair colour); the LAST image is another example of the same standard body proportions.
-Redraw image 1 so her face is exactly the standard face from image 2: face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush and skin tone. Use the hair colour of image 3. Do not redesign or beautify the face.
-Body proportions: copy image 3 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 3. Do not make the head bigger or smaller than in image 3. Match the STANDARD body exactly, with no exaggeration in either direction: the head (top of the hair to the chin) is about 21% of the full height — not bigger, not smaller; the legs are exactly as long as in the standard image — not longer, not stretched; same torso length, same width of shoulders and hips. Pose: she stands upright on both feet, facing forward or slightly turned, the whole body straight and fully visible — no leaning or bending forward, no crouching, sitting or squatting, no hands on knees, no extreme camera angle (those make the legs look longer or the body shorter). Arm and hand gestures may vary. Keep EVERYTHING ELSE from image 1 the same: hairstyle and hair length, arm and hand gestures, every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding. Keep the soft glossy 3D chibi render style.
-Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. No text, no logos.`;
-  return imgEdit(prompt,[[day,'current'],[refs[0],'face'],[refs[1],'standard'],...refs.slice(2).map(r=>[r,'body'])],'1024x1536')}
+  const prompt=`Image 1 is the STANDARD 3D chibi avatar (base picture). Image 2 is an older picture of the same avatar wearing today's outfit. Image 3 is a close-up of the standard face.
+Edit image 1 so the avatar wears the same outfit as in image 2: every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding. Hairstyle: copy it from image 2 (keep the hair colour of image 1). Ignore the pose, body proportions and framing of image 2 completely.
+${BASE_RULES}`;
+  return imgEdit(prompt,[[refs[1],'standard'],[day,'current'],[refs[0],'face']],'1024x1536')}
  return {key,setKey,detect,genIcon,genOutfit,genText,genRefresh,canGen};
 })();
 /* 生成好的圖：裁掉透明邊、補成正方形 192px，存到 GitHub（images/items/）或裝置 */

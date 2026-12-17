@@ -255,7 +255,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-17a</p>
+  <p class="smut">版本 2026-12-17b</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -708,7 +708,8 @@ async function faceCrop(blob){const bmp=await createImageBitmap(blob);const c=do
  const cx=r<0?W/2:(l+r)/2,s=Math.min(W,H*.27),o=document.createElement('canvas');o.width=o.height=512;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,512,512);g.drawImage(c,cx-s/2,0,s,s,0,0,512,512);
  return await new Promise(res=>o.toBlob(res,'image/png'))}
 async function charRefs(){let std;try{std=await (await fetch(stdSrc(),{cache:'no-store'})).blob();if(std.size<1000)throw 0}catch(e){std=await (await fetch('pics/std-full.webp')).blob()}
- return [await faceCrop(std),std]}
+ let b2=null;try{b2=await (await fetch('pics/std-body2.webp')).blob()}catch(e){}
+ return [await faceCrop(std),std,b2].filter(Boolean)}
 $('prealf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  const btn=$('preal'),day=cur;btn.disabled=true;btn.textContent='✨ 生成中…';talk('正在把照片變成 3D 角色，大約 1 分鐘');
  try{const [photo,refs]=await Promise.all([shrink(f,1536),charRefs()]);const out=await AI.genOutfit(photo,refs);
@@ -797,30 +798,30 @@ ${cat}
   const prompt=`Image 1 shows a character wearing an outfit. Make a product icon of ONLY this one item from her outfit: "${it.name}" (${CATEN[it.cat]}). Show the item by itself, front view, centered, filling most of the square — no person, no face, no hair, no skin, no hanger, no other clothes. Copy the item's real colour, fabric, pattern and details from image 1. Use exactly the same soft 3D render style, lighting, angle and framing as the clothing icon in image 2. Transparent background. No text.`;
   return imgEdit(prompt,[[charBlob,'character'],[ref,'style']],'1024x1024')}
  async function genOutfit(photo,refs){
-  const prompt=`Image 1 is a real photo of a person's outfit today. Image 2 is the STANDARD FACE close-up of her 3D chibi avatar, and image 3 is the same avatar full body (the STANDARD: body proportions, hair colour and default hair).
+  const prompt=`Image 1 is a real photo of a person's outfit today. Image 2 is the STANDARD FACE close-up of her 3D chibi avatar, and image 3 is the same avatar full body (the STANDARD: body proportions, hair colour and default hair); the LAST image is another example of the same standard body proportions.
 Create ONE new image of this avatar dressed and styled like the person in image 1.
 Face: copy image 2 exactly — face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush, skin tone. Do not redesign or beautify the face.
-Body proportions: copy image 3 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 3. Do not make the head bigger or smaller than in image 3.
+Body proportions: copy image 3 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 3. Do not make the head bigger or smaller than in image 3. The head (from the top of the hair to the chin) must be only about 21% of the full height — about 4.7 heads tall, a slim young-adult body with long legs, exactly like the STANDARD body. Do NOT draw a big chibi head or a short body.
 Copy from image 1: the hairstyle (length, waves or straight, bangs, ponytail, bun, clips — hair colour as in image 3), the pose and gesture as a cute full-body pose, every clothing item with its colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals.
 Soft glossy 3D chibi render style and lighting as in images 2–3. Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. Do not copy the photo's background, mirror, phone, the real person's face or other people. No text, no logos.`;
-  return imgEdit(prompt,[[photo,'photo'],[refs[0],'face'],[refs[1],'standard']],'1024x1536')}
+  return imgEdit(prompt,[[photo,'photo'],[refs[0],'face'],[refs[1],'standard'],...refs.slice(2).map(r=>[r,'body'])],'1024x1536')}
  async function genText(desc,refs){
-  const prompt=`Image 1 is the STANDARD FACE close-up of a 3D chibi avatar, and image 2 is the same avatar full body (the STANDARD: body proportions, hair colour and default hairstyle).
+  const prompt=`Image 1 is the STANDARD FACE close-up of a 3D chibi avatar, and image 2 is the same avatar full body (the STANDARD: body proportions, hair colour and default hairstyle); the LAST image is another example of the same standard body proportions.
 Create ONE new image of this avatar wearing the outfit described below.
 Face: copy image 1 exactly — face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush, skin tone. Do not redesign or beautify the face.
-Body proportions: copy image 2 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 2. Do not make the head bigger or smaller than in image 2.
+Body proportions: copy image 2 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 2. Do not make the head bigger or smaller than in image 2. The head (from the top of the hair to the chin) must be only about 21% of the full height — about 4.7 heads tall, a slim young-adult body with long legs, exactly like the STANDARD body. Do NOT draw a big chibi head or a short body.
 Hairstyle: use the one in the description if it mentions one; otherwise exactly the hairstyle from image 2. Pose: use the one in the description if it mentions one; otherwise a natural cute full-body pose.
 Dress her in exactly what the description says (clothes, colours, fabrics, fit, shoes, bag, glasses, jewellery, watch, hat). If shoes are not mentioned, use cream puffy slide sandals. Do not add items that are not described, except plain basics needed to complete a normal outfit.
 Soft glossy 3D chibi render style and lighting as in images 1–2. Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. No text, no logos.
 
 Outfit description (Traditional Chinese): ${desc}`;
-  return imgEdit(prompt,[[refs[0],'face'],[refs[1],'standard']],'1024x1536')}
+  return imgEdit(prompt,[[refs[0],'face'],[refs[1],'standard'],...refs.slice(2).map(r=>[r,'body'])],'1024x1536')}
  async function genRefresh(day,refs){
-  const prompt=`Image 1 is an existing picture of a 3D chibi avatar. Image 2 is a close-up of the STANDARD FACE of this same avatar, and image 3 is the standard avatar full body (body proportions and hair colour).
+  const prompt=`Image 1 is an existing picture of a 3D chibi avatar. Image 2 is a close-up of the STANDARD FACE of this same avatar, and image 3 is the standard avatar full body (body proportions and hair colour); the LAST image is another example of the same standard body proportions.
 Redraw image 1 so her face is exactly the standard face from image 2: face shape and width, chin, eye shape, eye size and spacing, iris colour, eyelashes, eyebrows, nose, mouth and smile, blush and skin tone. Use the hair colour of image 3. Do not redesign or beautify the face.
-Body proportions: copy image 3 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 3. Do not make the head bigger or smaller than in image 3. Keep EVERYTHING ELSE from image 1 the same: hairstyle and hair length, pose and gesture, every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding. Keep the soft glossy 3D chibi render style.
+Body proportions: copy image 3 exactly — head size relative to the body, head-to-body ratio, height, body shape, leg length — and fill the canvas the same way as image 3. Do not make the head bigger or smaller than in image 3. The head (from the top of the hair to the chin) must be only about 21% of the full height — about 4.7 heads tall, a slim young-adult body with long legs, exactly like the STANDARD body. Do NOT draw a big chibi head or a short body. Keep EVERYTHING ELSE from image 1 the same: hairstyle and hair length, pose and gesture, every clothing item with its colour, pattern and fit, shoes, bag, glasses, jewellery, watch, hat and anything she is holding. Keep the soft glossy 3D chibi render style.
 Full body from the top of the hair to the shoes, centered, portrait 2:3. Fully transparent background, no ground shadow. No text, no logos.`;
-  return imgEdit(prompt,[[day,'current'],[refs[0],'face'],[refs[1],'standard']],'1024x1536')}
+  return imgEdit(prompt,[[day,'current'],[refs[0],'face'],[refs[1],'standard'],...refs.slice(2).map(r=>[r,'body'])],'1024x1536')}
  return {key,setKey,detect,genIcon,genOutfit,genText,genRefresh,canGen};
 })();
 /* 生成好的圖：裁掉透明邊、補成正方形 192px，存到 GitHub（images/items/）或裝置 */
@@ -875,8 +876,8 @@ $('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('mine').addEventListener('change',e=>{const id=e.target.dataset.mn;if(!id||!closet[id])return;const v=e.target.value.trim();if(!v)return;closet[id]={...closet[id],name:v.slice(0,20),t:Date.now()};saveCloset();applyCloset();markDirty();render()});
 /* 用標準臉把已存的照片日角色圖重生一輪；舊圖留在 prevImg，可一鍵還原 */
 const rfDays=()=>Object.keys(log).sort().filter(k=>log[k].img&&!(prefs.face?log[k].img===prefs.face.img:k==='2026-12-07'));
-let rfPick=null;
-function renderRf(){const all=rfDays();if(!rfPick)rfPick=new Set(all);for(const k of [...rfPick])if(!all.includes(k))rfPick.delete(k);
+let rfPick=null;const RF_SKIP=new Set(['2026-12-15']);
+function renderRf(){const all=rfDays();if(!rfPick)rfPick=new Set(all.filter(k=>!RF_SKIP.has(k)));for(const k of [...rfPick])if(!all.includes(k))rfPick.delete(k);
  $('rfList').innerHTML=all.map(k=>{const d=parse(k);return `<button type="button" class="tchip" data-rf="${k}" aria-pressed="${rfPick.has(k)}">${d.getMonth()+1}/${d.getDate()}${log[k].prevImg?'':' ✦'}</button>`}).join('');
  const n=rfPick.size,u=Object.keys(log).filter(k=>log[k].prevImg).length;
  $('rfInfo').textContent=`勾選要重生的日子（已選 ${n} 天，✦ 是還沒重生過的），改成標準（${prefs.face?prefs.face.day:'12/7'}）的臉和身形，穿搭、髮型、動作不變。一張一張跑，每張約 1 分鐘，會用到 OpenAI 生圖費用。舊圖會保留，可以還原。`;

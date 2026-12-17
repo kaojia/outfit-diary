@@ -365,6 +365,35 @@
     "cmxpa7uqr2",
     "cmxpa7uqr3"
    ]
+  },
+  "2026-12-17": {
+   "note": "",
+   "savedAt": 1797471378921,
+   "w": {
+    "hi": 21,
+    "lo": 19,
+    "c": 61,
+    "p": 86
+   },
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-17-mxqw1qkl.png",
+   "iw": 358,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
+   "piw": 371,
+   "pih": 1000,
+   "items": []
   }
  },
  "deleted": {

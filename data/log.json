@@ -505,6 +505,35 @@
     "jeans",
     "cmxk042xr3"
    ]
+  },
+  "2026-12-21": {
+   "note": "",
+   "savedAt": 1797827972301,
+   "w": {
+    "hi": 16,
+    "lo": 12,
+    "c": 3,
+    "p": 8
+   },
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-21-mxwscrx6.png",
+   "iw": 348,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
+   "piw": 371,
+   "pih": 1000,
+   "items": []
   }
  },
  "deleted": {

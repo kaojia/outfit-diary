@@ -607,6 +607,35 @@
     "cmxk042xr3",
     "cmy07s7bz0"
    ]
+  },
+  "2026-12-24": {
+   "note": "",
+   "savedAt": 1798073027423,
+   "w": {
+    "hi": 26,
+    "lo": 20,
+    "c": 3,
+    "p": 3
+   },
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "pantsBlack",
+    "c": "black"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-24-my0u93gs.png",
+   "iw": 360,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
+   "piw": 371,
+   "pih": 1000,
+   "items": []
   }
  },
  "deleted": {

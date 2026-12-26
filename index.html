@@ -244,6 +244,12 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <label>AI 金鑰<input id="cAi" type="password" autocomplete="off" placeholder="sk-…"></label>
   <div class="srow"><button type="button" class="btn2 pri" id="cAiSave">儲存金鑰</button><button type="button" class="btn2" id="cAiClr">清除金鑰</button></div>
   <p class="sstat" id="cAiStat" role="status"></p>
+  <h2 style="font-size:17px;margin-top:6px">旅行地點（天氣）</h2>
+  <p class="smut">出門旅行時，這些日子的氣溫改用當地城市；其他日子用手機定位。</p>
+  <div id="trList" style="display:grid;gap:6px"></div>
+  <div class="srow"><input type="date" id="trFrom" aria-label="開始日"><input type="date" id="trTo" aria-label="結束日"></div>
+  <div class="srow"><input id="trCity" placeholder="城市，例如 京都" autocomplete="off"><button type="button" class="btn2" id="trAdd">加入</button></div>
+  <p class="sstat" id="trStat" role="status"></p>
   <h2 style="font-size:17px;margin-top:6px">用標準臉重生角色圖</h2>
   <p class="smut" id="rfInfo"></p>
   <div id="rfList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
@@ -255,7 +261,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-17e</p>
+  <p class="smut">版本 2026-12-26a</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -331,7 +337,7 @@ const ok=(o,k)=>o[k]&&ITEMS[o[k].id]&&ITEMS[o[k].id].cat===k;
 const okImg=s=>typeof s==='string'&&(/^gh:images\/[\w.\/-]+$/.test(s)||/^\/_blob\/[\w.-]+$/.test(s)||/^https:\/\//.test(s)||/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<900000);
 const valid=o=>o&&typeof o==='object'&&['top','bottom'].every(k=>ok(o,k));
 const okW=w=>w&&typeof w==='object'&&isFinite(w.hi)&&isFinite(w.lo);
-const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};if(okW(o.w))r.w={hi:Math.round(+o.w.hi),lo:Math.round(+o.w.lo),c:+o.w.c||0,...(isFinite(o.w.p)?{p:Math.round(+o.w.p)}:{})};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;if(okImg(o.prevImg)&&o.prevImg!==o.img){r.prevImg=o.prevImg;r.piw=+o.piw||r.iw;r.pih=+o.pih||r.ih}r.items=Array.isArray(o.items)?[...new Set(o.items.map(alias).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
+const clean=o=>{const r={note:typeof o.note==='string'?o.note.slice(0,40):'',savedAt:+o.savedAt||0};if(okW(o.w))r.w={hi:Math.round(+o.w.hi),lo:Math.round(+o.w.lo),c:+o.w.c||0,...(isFinite(o.w.p)?{p:Math.round(+o.w.p)}:{}),...(typeof o.w.n==='string'&&o.w.n?{n:o.w.n.slice(0,16)}:{})};for(const [k] of CATS){const v=ok(o,k)?o[k]:DEF[k];r[k]={id:v.id,c:ITEMS[v.id].c}}if(okImg(o.img)){r.img=o.img;r.iw=+o.iw||600;r.ih=+o.ih||1500;if(okImg(o.prevImg)&&o.prevImg!==o.img){r.prevImg=o.prevImg;r.piw=+o.piw||r.iw;r.pih=+o.pih||r.ih}r.items=Array.isArray(o.items)?[...new Set(o.items.map(alias).filter(id=>ITEMS[id]&&ITEMS[id].cat!=='hair'))].slice(0,12):[];for(const k of ['top','bottom']){const id=r.items.find(i=>ITEMS[i].cat===k&&!ITEMS[i].custom);if(id)r[k]={id,c:ITEMS[id].c}}}return r};
 
 let log={},cur=ymd(new Date()),draft=clone(DEF),cat='top',tab='dress',db=null,col=null,cloud=false;
 let vm=parse(cur);vm.setDate(1);
@@ -462,27 +468,39 @@ function renderDress(){
  $('rail').innerHTML=Object.entries(ITEMS).filter(([,v])=>v.cat===cat&&(draft.img||!v.custom)).map(([id,v])=>`<button class="item${v.none?' none':''}" data-id="${id}" aria-pressed="${draft.img?(draft.items||[]).includes(id):draft[cat].id===id}">${icon(id,v.c,v.stripe)}<span>${label({id,c:v.c})}</span></button>`).join('');
  $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：還沒標記單品。按「✨ AI 辨識單品」自動勾選，或自己在上面點選'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;$('pai').hidden=!draft.img;$('pstar').hidden=!draft.img||!/^gh:/.test(draft.img);$('pre1').hidden=!draft.img||!log[cur]||log[cur].img!==draft.img||(prefs.face?prefs.face.img===draft.img:cur==='2026-12-07')||rfBusy;$('pstar').textContent=prefs.face&&prefs.face.img===draft.img?'⭐ 目前的標準臉':'⭐ 設為標準臉';$('taghint').hidden=!draft.img;
 }
-/* ---------- 當天天氣（Open-Meteo，免金鑰；位置用手機定位，拒絕時用台北） ---------- */
+/* ---------- 當天天氣（Open-Meteo，免金鑰；平常用手機定位，拒絕時用台北；旅行期間用設定的城市） ---------- */
 const WX=(()=>{
- const LK='od:loc',CK2='od:wx';let loc=null,cache={days:{},at:0},busy=false;
- try{loc=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}try{cache=JSON.parse(localStorage.getItem(CK2)||'null')||cache}catch(e){}
+ const LK='od:loc',CK2='od:wx2';let loc=null,cache={L:{}},busy=false;
+ try{loc=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}try{cache=JSON.parse(localStorage.getItem(CK2)||'null')||cache;if(!cache.L)cache={L:{}}}catch(e){}
  const TPE={lat:25.04,lon:121.56,name:'台北'};
+ if(!prefs.trips){prefs.trips={t:1,list:[{from:'2026-12-23',to:'2026-12-26',name:'名古屋',lat:35.18,lon:136.91},{from:'2026-12-27',to:'2026-12-28',name:'大阪',lat:34.69,lon:135.5}]};savePrefs()}
+ const trips=()=>(prefs.trips&&Array.isArray(prefs.trips.list)?prefs.trips.list:[]);
+ const tripOf=k=>trips().find(t=>t.from<=k&&k<=t.to);
+ const key=l=>l.lat+','+l.lon;
+ const home=()=>loc||TPE;
+ const locFor=k=>tripOf(k)||home();
  const icon=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌦️':'⛈️';
  const text=w=>`${icon(w.c)} ${w.lo}–${w.hi}°C${w.p>=30?` ☔${w.p}%`:''}`;
- const get=k=>cache.days&&cache.days[k];
+ const get=k=>{const l=locFor(k),e=cache.L[key(l)];const w=e&&e.days&&e.days[k];return w?{...w,...(tripOf(k)?{n:l.name}:{})}:null};
  function locate(force){return new Promise(res=>{if(loc&&!force)return res(loc);if(!navigator.geolocation){loc=TPE;return res(loc)}
   navigator.geolocation.getCurrentPosition(p=>{loc={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),name:''};localStorage.setItem(LK,JSON.stringify(loc));res(loc)},()=>{loc=loc||TPE;res(loc)},{timeout:10000,maximumAge:36e5})})}
- async function load(force){if(busy)return;busy=true;try{const l=await locate(force);
-  if(!force&&cache.at>Date.now()-3*36e5&&cache.lat===l.lat&&cache.lon===l.lon&&get(cur)){busy=false;return}
+ async function fetchLoc(l,force){const k=key(l),e=cache.L[k];if(!force&&e&&e.at>Date.now()-3*36e5)return;
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&past_days=92&forecast_days=16`;
   const j=await (await fetch(u)).json();const d=j.daily;if(!d||!d.time)throw 0;const days={};
   d.time.forEach((t,i)=>{if(d.temperature_2m_max[i]==null)return;days[t]={hi:Math.round(d.temperature_2m_max[i]),lo:Math.round(d.temperature_2m_min[i]),c:d.weather_code[i]||0,...(d.precipitation_probability_max&&d.precipitation_probability_max[i]!=null?{p:d.precipitation_probability_max[i]}:{})}});
-  cache={days,at:Date.now(),lat:l.lat,lon:l.lon,name:l.name||''};localStorage.setItem(CK2,JSON.stringify(cache));
-  /* 已存但還沒有天氣的日子補上 */
-  let ch=false;for(const k in log)if(!log[k].w&&days[k]&&k<=ymd(new Date())){log[k]=clean({...log[k],w:days[k]});ch=true}if(ch){persist();markDirty()}
+  cache.L[k]={days,at:Date.now(),name:l.name||''}}
+ async function load(force){if(busy)return;busy=true;try{await locate(force);
+  const ls={};[home(),...trips()].forEach(l=>{ls[key(l)]=l});
+  for(const l of Object.values(ls)){try{await fetchLoc(l,force)}catch(e){console.warn('wx',l.name,e)}}
+  try{localStorage.setItem(CK2,JSON.stringify(cache))}catch(e){}
+  /* 已存的日子補上天氣；旅行期間的日子改成當地天氣 */
+  let ch=false;const today=ymd(new Date());
+  for(const k in log){if(k>today)continue;const w=get(k),t=tripOf(k),o=log[k].w;if(!w)continue;
+   if(!o||(t&&o.n!==t.name)||(!t&&o.n)){log[k]=clean({...log[k],w});ch=true}}
+  if(ch){persist();markDirty()}
  }catch(e){console.warn('wx',e)}busy=false;show();if(tab==='cal')renderCal()}
- function show(){const b=$('wx');if(!b)return;const w=(log[cur]&&log[cur].w)||get(cur);b.hidden=!w;if(w)b.innerHTML=text(w)+(loc===TPE||(loc&&loc.name)?`<small>${(loc&&loc.name)||''}</small>`:'')}
- return {load,show,get,text,TPE};
+ function show(){const b=$('wx');if(!b)return;const w=(log[cur]&&log[cur].w)||get(cur);b.hidden=!w;if(w){const n=w.n||(home()===TPE?'台北':(home().name||''));b.innerHTML=text(w)+(n?`<small>${esc(n)}</small>`:'')}}
+ return {load,show,get,text,TPE,trips};
 })();
 function renderHead(){
  const d=parse(cur),t=ymd(new Date());
@@ -569,7 +587,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('.panel,.savebar
 let autoSaveDay=null;
 const saveNow=()=>$('save').onclick();
 $('save').onclick=async()=>{
- const k=cur,o=clean({...draft,note:$('note').value.trim(),savedAt:Date.now(),w:(log[k]&&log[k].w)||WX.get(k)||draft.w});log[k]=o;delete dels[k];persist();markDirty();render();
+ const k=cur,o=clean({...draft,note:$('note').value.trim(),savedAt:Date.now(),w:WX.get(k)||(log[k]&&log[k].w)||draft.w});log[k]=o;delete dels[k];persist();markDirty();render();
 };
 $('del').onclick=()=>{const k=cur;delete log[k];dels[k]=Date.now();persist();markDirty();pickDraft();wear();render()};
 
@@ -621,7 +639,7 @@ async function migrateImgs(){for(const k in log){const o=log[k];if(o.img&&o.img.
 async function sync(){if(!GH.ready()||syncing)return;syncing=true;syncMsg='';
  try{await migrateImgs();for(let n=0;n<4;n++){const {data,sha}=await GH.getJson('data/log.json',{v:1,days:{},deleted:{}});
    const changed=mergeIn(data)||closetDirty;closetDirty=false;persist();
-   const rp=data.prefs||{};if(rp.face&&(+rp.face.t||0)>(+(prefs.face||{}).t||0)){prefs.face=rp.face;savePrefs()}
+   const rp=data.prefs||{};if(rp.face&&(+rp.face.t||0)>(+(prefs.face||{}).t||0)){prefs.face=rp.face;savePrefs()}if(rp.trips&&(+rp.trips.t||0)>(+(prefs.trips||{}).t||0)){prefs.trips=rp.trips;savePrefs()}
    const out={v:1,days:log,deleted:dels,closet,prefs};const same=JSON.stringify({d:data.days||{},x:data.deleted||{},c:data.closet||{},p:data.prefs||{}})===JSON.stringify({d:log,x:dels,c:closet,p:prefs});
    if(changed&&!touched){const before=JSON.stringify(draft);if(log[cur]){pickDraft();if(JSON.stringify(draft)!==before)wear()}}
    if(same){dirty=false;break}
@@ -646,6 +664,16 @@ $('cImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!navigator.serviceWorker.controller)return;reloaded=true;location.reload()})}
 pickDraft();render();wear();
 sync();
+function renderTrips(){const l=WX.trips().slice().sort((a,b)=>a.from<b.from?-1:1);const f=d=>d.slice(5).replace('-','/');
+ $('trList').innerHTML=l.length?l.map(t=>`<div class="srow" style="justify-content:space-between"><span>${f(t.from)}–${f(t.to)}　${esc(t.name)}</span><button type="button" class="btn2" style="flex:none;width:auto;padding:6px 14px" data-trdel="${esc(t.from+'|'+t.name)}" aria-label="刪除">✕</button></div>`).join(''):'<p class="smut">還沒有設定旅行</p>'}
+function setTrips(list){prefs.trips={t:Date.now(),list};savePrefs();markDirty();renderTrips();WX.load(true)}
+$('trList').onclick=e=>{const b=e.target.closest('[data-trdel]');if(!b)return;const [f,n]=b.dataset.trdel.split('|');setTrips(WX.trips().filter(t=>!(t.from===f&&t.name===n)))};
+$('trAdd').onclick=async()=>{const f=$('trFrom').value,t=$('trTo').value||f,c=$('trCity').value.trim();const st=$('trStat');
+ if(!f||!c){st.textContent='請填開始日和城市';return}if(t<f){st.textContent='結束日要在開始日之後';return}
+ st.textContent='找城市中…';try{const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=zh&name='+encodeURIComponent(c))).json();const r=j.results&&j.results[0];
+  if(!r){st.textContent='找不到「'+c+'」，換個寫法試試（例如英文）';return}
+  setTrips([...WX.trips(),{from:f,to:t,name:c.slice(0,16),lat:+r.latitude.toFixed(2),lon:+r.longitude.toFixed(2)}]);$('trCity').value='';st.textContent='已加入：'+c+'（'+(r.country||'')+'），氣溫更新中'}catch(e){st.textContent='連不到天氣服務，稍後再試'}};
+renderTrips();
 WX.load();$('wx').onclick=()=>{talk('更新天氣中…');WX.load(true)};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')WX.load()});
 /* ---------- photo character upload ---------- */
 $('pup').onclick=()=>$('pfile').click();

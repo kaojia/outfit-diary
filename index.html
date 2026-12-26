@@ -190,6 +190,7 @@ dialog#txtd{border:0;border-radius:22px;padding:0;max-width:440px;width:calc(100
 /* 防止手機不小心放大：輸入框至少 16px（iOS 才不會自動放大）、關掉雙擊放大 */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input:not([type=checkbox]),select,textarea{font-size:16px!important}
+#pstar,#pre1{display:none!important}
 </style>
 </head>
 <body>
@@ -261,7 +262,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-26a</p>
+  <p class="smut">版本 2026-12-26b</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>

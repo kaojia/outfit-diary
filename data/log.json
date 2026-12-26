@@ -578,10 +578,11 @@
    "note": "",
    "savedAt": 1798035282732,
    "w": {
-    "hi": 27,
-    "lo": 18,
-    "c": 51,
-    "p": 8
+    "hi": 12,
+    "lo": 3,
+    "c": 61,
+    "p": 90,
+    "n": "名古屋"
    },
    "top": {
     "id": "teeWhite",
@@ -612,10 +613,11 @@
    "note": "",
    "savedAt": 1798073034131,
    "w": {
-    "hi": 26,
-    "lo": 20,
-    "c": 3,
-    "p": 3
+    "hi": 14,
+    "lo": 6,
+    "c": 61,
+    "p": 53,
+    "n": "名古屋"
    },
    "top": {
     "id": "teeWhite",
@@ -648,10 +650,11 @@
    "note": "",
    "savedAt": 1798174568393,
    "w": {
-    "hi": 20,
-    "lo": 13,
-    "c": 51,
-    "p": 96
+    "hi": 9,
+    "lo": 5,
+    "c": 63,
+    "p": 100,
+    "n": "名古屋"
    },
    "top": {
     "id": "teeWhite",
@@ -677,6 +680,36 @@
     "cmy2ipku50",
     "cmy2ipku51"
    ]
+  },
+  "2026-12-26": {
+   "note": "",
+   "savedAt": 1798250735590,
+   "w": {
+    "hi": 9,
+    "lo": 1,
+    "c": 3,
+    "p": 41,
+    "n": "名古屋"
+   },
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "pantsBlack",
+    "c": "black"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-26-my3s2279.png",
+   "iw": 352,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
+   "piw": 371,
+   "pih": 1000,
+   "items": []
   }
  },
  "deleted": {

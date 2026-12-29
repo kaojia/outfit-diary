@@ -751,6 +751,35 @@
     "cmy5msx7g2",
     "cmy5msx7g3"
    ]
+  },
+  "2026-12-29": {
+   "note": "",
+   "savedAt": 1798552632425,
+   "w": {
+    "hi": 19,
+    "lo": 16,
+    "c": 61,
+    "p": 100
+   },
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-29-my8rsr2m.png",
+   "iw": 318,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
+   "piw": 371,
+   "pih": 1000,
+   "items": []
   }
  },
  "deleted": {

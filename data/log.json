@@ -782,6 +782,36 @@
    "items": [
     "cmxwscyxu1"
    ]
+  },
+  "2026-12-28": {
+   "note": "",
+   "savedAt": 1798552724886,
+   "w": {
+    "hi": 8,
+    "lo": 0,
+    "c": 3,
+    "p": 20,
+    "n": "大阪"
+   },
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-28-my8ruqll.png",
+   "iw": 315,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
+   "piw": 371,
+   "pih": 1000,
+   "items": []
   }
  },
  "deleted": {

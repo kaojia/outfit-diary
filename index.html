@@ -266,7 +266,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-26c</p>
+  <p class="smut">版本 2026-12-29a</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -725,13 +725,13 @@ async function prepImg(file,H,q){
  o.getContext('2d').drawImage(c,l,t,w,hh,0,0,o.width,o.height);
  let blob=await new Promise(res=>o.toBlob(res,'image/webp',q));if(!blob||blob.type!=='image/webp')blob=await new Promise(res=>o.toBlob(res,'image/png'));return {blob,w:o.width,h:o.height,canvas:o};
 }
-async function useCharImage(f){
+async function useCharImage(f,items){
   let url=null,w,hh;
   let src=null;
   if(GH.ready()){try{const p=await prepImg(f,1000,.85);src=p.blob;url=await GH.putImage(cur,p.blob);w=p.w;hh=p.h}catch(err){url=null}}
   if(!url){const p=await prepImg(f,480,.78);src=p.blob;url=p.canvas.toDataURL('image/webp',.78);w=p.w;hh=p.h;if(url.length>=900000)throw new Error('big')}
-  draft.img=url;draft.iw=w;draft.ih=hh;draft.items=[];wear();render();
-  if(AI.key())runDetect(src);else talk('好可愛！到 ⚙︎ 填 AI 金鑰，就能自動辨識單品');
+  draft.img=url;draft.iw=w;draft.ih=hh;draft.items=items?[...items]:[];wear();render();
+  if(items&&items.length){talk('單品照那天一樣勾好了')}else if(AI.key())runDetect(src);else talk('好可愛！到 ⚙︎ 填 AI 金鑰，就能自動辨識單品');
 }
 $('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  const btn=$('pup');btn.disabled=true;btn.textContent='處理中…';
@@ -741,9 +741,15 @@ $('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target
 /* 打字描述 → 生成角色圖 */
 const xd=$('txtd');
 $('ptxt').onclick=()=>{if(!AI.canGen()){fillSet();sd.showModal();$('cAiStat').textContent='打字生成需要 OpenAI 金鑰（sk-…）';return}xd.showModal();setTimeout(()=>$('txtIn').focus(),50)};
+/* 描述裡提到「跟 12/24 一樣」「昨天」等 → 找那天的角色圖 */
+function sameDayRef(desc,day){const d=parse(day);let t=null;const m=desc.match(/(\d{1,2})\s*[\/\-月]\s*(\d{1,2})/);
+ if(m){t=new Date(d.getFullYear(),+m[1]-1,+m[2]);if(t>d)t.setFullYear(t.getFullYear()-1)}
+ else if(/大前天/.test(desc)){t=new Date(d);t.setDate(t.getDate()-3)}else if(/前天/.test(desc)){t=new Date(d);t.setDate(t.getDate()-2)}else if(/昨天/.test(desc)){t=new Date(d);t.setDate(t.getDate()-1)}
+ if(!t)return null;const k=ymd(t);return k!==day&&log[k]&&log[k].img?k:null}
 $('txtGo').onclick=async()=>{const desc=$('txtIn').value.trim();if(!desc){$('txtIn').focus();return}xd.close();
  const btn=$('ptxt'),day=cur;btn.disabled=true;btn.textContent='✨ 生成中…';talk('正在照你的描述畫角色，大約 1 分鐘');
- try{const out=await AI.genText(desc,await charRefs());if(cur!==day)goto(day);autoSaveDay=day;await useCharImage(out);saveNow();$('txtIn').value='';talk('生成好了，已經自動儲存 ✨')}
+ try{const rk=sameDayRef(desc,day);let same=null;if(rk){let u=imgSrc(log[rk].img);if(u.startsWith('https://raw.githubusercontent.com/'))u+='?ai='+Date.now();const rd=parse(rk);same={label:(rd.getMonth()+1)+'/'+rd.getDate(),blob:await (await fetch(u,{cache:'no-store'})).blob()};talk('照 '+same.label+' 的穿搭來畫，大約 1 分鐘')}
+  const out=await AI.genText(desc,await charRefs(),same);if(cur!==day)goto(day);autoSaveDay=day;await useCharImage(out,rk&&!/不一樣|換成|改穿|但是|但/.test(desc)?log[rk].items:null);saveNow();$('txtIn').value='';talk('生成好了，已經自動儲存 ✨')}
  catch(err){console.error('txt',err);talk(err.offline?'目前離線，連線後再試':err.status===401?'AI 金鑰無效，請到 ⚙︎ 重新填':err.status===429||/billing|quota|limit/i.test(err.message)?'生圖額度不夠，稍後再試':err.status===400&&/safety|moderation/i.test(err.message)?'這段描述被 OpenAI 擋下來了，換個說法試試':'生成失敗：'+err.message)}
  btn.disabled=false;btn.textContent='✍️ 打字生成'};
 /* 實拍照 → OpenAI 生成同一個角色的 3D 穿搭圖 */
@@ -854,7 +860,12 @@ Keep the soft glossy 3D chibi render style and lighting of the first image. Full
 Edit image 1 so the avatar wears the outfit from image 2: every clothing item with its colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat if visible. If the shoes are not visible, use cream puffy slide sandals. Hairstyle: copy it from image 2 (length, waves or straight, bangs, ponytail, bun, clips) but keep the hair colour of image 1. Ignore the pose, body shape and camera angle of image 2, and do not copy its background, mirror, phone, the real person's face or other people.
 ${BASE_RULES}`;
   return imgEdit(prompt,[[refs[1],'standard'],[photo,'photo'],[refs[0],'face']],'1024x1536')}
- async function genText(desc,refs){
+ async function genText(desc,refs,same){
+  if(same)return imgEdit(`Image 1 is the STANDARD 3D chibi avatar (base picture). Image 2 is a close-up of the standard face. Image 3 is a picture of the same avatar on ${same.label}, and the description below says that today she wears the SAME outfit as that day.
+Edit image 1 so the avatar wears exactly the outfit from image 3: every clothing item with its colour, fabric, pattern, length and fit, plus shoes, bag, glasses, jewellery, watch and hat. Do not invent different clothes. Only change something if the description explicitly says that item is different today. Hairstyle: use the one in the description if it mentions one; otherwise copy it from image 3 (keep the hair colour of image 1). Ignore the pose, body proportions and framing of image 3.
+${BASE_RULES}
+
+Description (Traditional Chinese): ${desc}`,[[refs[1],'standard'],[refs[0],'face'],[same.blob,'sameday']],'1024x1536');
   const prompt=`Image 1 is the STANDARD 3D chibi avatar (base picture). Image 2 is a close-up of the standard face.
 Edit image 1 so the avatar wears exactly the outfit described below (clothes, colours, fabrics, fit, shoes, bag, glasses, jewellery, watch, hat). If shoes are not mentioned, use cream puffy slide sandals. Do not add items that are not described, except plain basics needed to complete a normal outfit. Hairstyle: use the one in the description if it mentions one; otherwise keep the hairstyle of image 1.
 ${BASE_RULES}

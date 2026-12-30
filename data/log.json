@@ -785,7 +785,7 @@
   },
   "2026-12-28": {
    "note": "",
-   "savedAt": 1798552778337,
+   "savedAt": 1798595213333,
    "w": {
     "hi": 8,
     "lo": 0,
@@ -805,13 +805,20 @@
     "id": "hairLong",
     "c": "hair"
    },
-   "img": "gh:images/days/2026-12-28-my8rvvyy.png",
-   "iw": 355,
+   "img": "gh:images/days/2026-12-28-my9h5enp.png",
+   "iw": 357,
    "ih": 1000,
    "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
    "piw": 371,
    "pih": 1000,
-   "items": []
+   "items": [
+    "cmxk042xr0",
+    "cmxdbnr3p0",
+    "cmxpa7uqr1",
+    "cmy0u9ci10",
+    "cmy0u9ci11",
+    "cmy0u9ci12"
+   ]
   },
   "2026-12-30": {
    "note": "",

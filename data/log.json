@@ -812,6 +812,35 @@
    "piw": 371,
    "pih": 1000,
    "items": []
+  },
+  "2026-12-30": {
+   "note": "",
+   "savedAt": 1798595126602,
+   "w": {
+    "hi": 24,
+    "lo": 17,
+    "c": 51,
+    "p": 92
+   },
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2026-12-30-my9h3jwo.png",
+   "iw": 306,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
+   "piw": 371,
+   "pih": 1000,
+   "items": []
   }
  },
  "deleted": {

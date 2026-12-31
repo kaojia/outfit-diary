@@ -190,6 +190,7 @@ dialog#txtd{border:0;border-radius:22px;padding:0;max-width:440px;width:calc(100
 /* 防止手機不小心放大：輸入框至少 16px（iOS 才不會自動放大）、關掉雙擊放大 */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input:not([type=checkbox]),select,textarea{font-size:16px!important}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.citem{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 4px;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.citem .ithumb,.citem svg{width:52px;height:52px}.citem span.n{font-size:11.5px;line-height:1.25;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.citem small{font-size:11px;color:var(--mut)}.citem[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.citem.tgt{border-style:dashed;border-color:var(--acc)}.csheet{border:1px solid var(--line);border-radius:16px;padding:10px;margin:4px 0 12px;display:grid;gap:8px;background:var(--card)}.csheet input{min-height:38px}.sugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px 28px;font-size:13px;color:var(--mut)}.sugg .tchip{padding:4px 8px}.sugg .ithumb,.sugg svg{width:28px;height:28px;vertical-align:middle}
 #pstar,#pre1{display:none!important}
 </style>
 </head>
@@ -218,6 +219,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
       <button role="tab" aria-selected="true" data-tab="dress">換裝</button>
       <button role="tab" aria-selected="false" data-tab="cal">日曆</button>
       <button role="tab" aria-selected="false" data-tab="stats">統計</button>
+      <button role="tab" aria-selected="false" data-tab="closet">衣櫥</button>
     </div>
     <div id="v-dress">
       <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="preal" type="button">📸 實拍照生成</button><button class="btn2" id="ptxt" type="button">✍️ 打字生成</button><input type="file" id="prealf" accept="image/*" hidden><button class="btn2" id="pai" type="button" hidden>✨ AI 辨識</button><button class="btn2" id="pstar" type="button" hidden>⭐ 設為標準臉</button><button class="btn2" id="pre1" type="button" hidden>🔁 用標準重生這天</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
@@ -226,6 +228,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
     </div>
     <div id="v-cal" hidden></div>
     <div id="v-stats" hidden></div>
+    <div id="v-closet" hidden></div>
     <div class="meta"><span id="store">紀錄存在這台裝置</span><button class="link" id="del" hidden>刪除這天的紀錄</button></div>
   </section>
 </div>
@@ -266,7 +269,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2026-12-29a</p>
+  <p class="smut">版本 2026-12-31a</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -567,8 +570,8 @@ function renderStats(){
  if(unworn.length)h+=`<h3>好久沒穿</h3>`+unworn.map(([id,d])=>`<div class="row2"><span>${label({id,c:ITEMS[id].c})}<br><small style="color:var(--mut)">${d===Infinity?'還沒穿過':d+' 天前'}</small></span><button class="btn2" data-wear="${id}">今天穿它</button></div>`).join('');
  $('v-stats').innerHTML=h;
 }
-function render(){renderHead();if(tab==='dress')renderDress();if(tab==='cal')renderCal();if(tab==='stats')renderStats()}
-function setTab(v){tab=v;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===v);for(const n of['dress','cal','stats'])$('v-'+n).hidden=n!==v;render()}
+function render(){renderHead();if(tab==='dress')renderDress();if(tab==='cal')renderCal();if(tab==='stats')renderStats();if(tab==='closet')renderCloset()}
+function setTab(v){tab=v;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===v);for(const n of['dress','cal','stats','closet'])$('v-'+n).hidden=n!==v;render()}
 function goto(k){cur=k;pickDraft();for(const [c] of CATS)wear(c,draft[c]);hop();render()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -901,9 +904,9 @@ function tRender(){const L=$('tList');if(!tRes){L.innerHTML='';return}
  const cn=Object.fromEntries(TAGCATS);
  let h='<h3>衣櫃裡有的</h3>';
  h+=tRes.items.length?'<div class="tchips">'+tRes.items.map(id=>`<button type="button" class="tchip" data-tg="${id}" aria-pressed="${tSel.has(id)}"><i style="background:${COLORS[ITEMS[id].c][1]}"></i>${esc(label({id,c:ITEMS[id].c}))}</button>`).join('')+'</div>':'<p class="smut">沒有找到衣櫃裡的單品</p>';
- if(tRes.nw.length)h+='<h3>衣櫃裡沒有的（勾選就加入衣櫃）</h3>'+tRes.nw.map((n,i)=>`<div class="tnew"><input type="checkbox" data-nc="${i}" ${n.on?'checked':''} aria-label="加入衣櫃"><i style="background:${n.hex}"></i><input type="text" data-nn="${i}" value="${esc(n.name)}" maxlength="20" aria-label="名稱"><select data-ns="${i}" aria-label="類別">${TAGCATS.map(([k,v])=>`<option value="${k}" ${k===n.cat?'selected':''}>${v}</option>`).join('')}</select></div>`).join('');
+ if(tRes.nw.length)h+='<h3>衣櫃裡沒有的（勾選就加入衣櫃）</h3>'+tRes.nw.map((n,i)=>n.use&&ITEMS[n.use]?`<div class="sugg" style="margin-left:0">✓ 「${esc(n.name)}」用衣櫥裡的 ${icon(n.use,ITEMS[n.use].c,ITEMS[n.use].stripe)} <b>${esc(label({id:n.use,c:ITEMS[n.use].c}))}</b> <button type="button" class="tchip" data-sx="${i}">改回新增</button></div>`:`<div class="tnew"><input type="checkbox" data-nc="${i}" ${n.on?'checked':''} aria-label="加入衣櫃"><i style="background:${n.hex}"></i><input type="text" data-nn="${i}" value="${esc(n.name)}" maxlength="20" aria-label="名稱"><select data-ns="${i}" aria-label="類別">${TAGCATS.map(([k,v])=>`<option value="${k}" ${k===n.cat?'selected':''}>${v}</option>`).join('')}</select></div>${(n.sug||[]).length?`<div class="sugg">是不是這件？${n.sug.map(id=>`<button type="button" class="tchip" data-su="${i}|${id}">${icon(id,ITEMS[id].c,ITEMS[id].stripe)} ${esc(label({id,c:ITEMS[id].c}))}</button>`).join('')}</div>`:''}`).join('');
  L.innerHTML=h}
-$('tList').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;e.preventDefault();const id=b.dataset.tg;tSel.has(id)?tSel.delete(id):tSel.add(id);b.setAttribute('aria-pressed',tSel.has(id))});
+$('tList').addEventListener('click',e=>{const su=e.target.closest('[data-su],[data-sx]');if(su&&tRes){e.preventDefault();if(su.dataset.su){const [i,id]=su.dataset.su.split('|');const n=tRes.nw[+i];n.use=id;n.on=false;tSel.add(id)}else{const n=tRes.nw[+su.dataset.sx];if(n.use&&!tRes.items.includes(n.use))tSel.delete(n.use);n.use=null;n.on=true}tRender();return}const b=e.target.closest('[data-tg]');if(!b)return;e.preventDefault();const id=b.dataset.tg;tSel.has(id)?tSel.delete(id):tSel.add(id);b.setAttribute('aria-pressed',tSel.has(id))});
 $('tList').addEventListener('input',e=>{const d=e.target.dataset;if(!tRes)return;if(d.nc)tRes.nw[d.nc].on=e.target.checked;if(d.nn)tRes.nw[d.nn].name=e.target.value;if(d.ns)tRes.nw[d.ns].cat=e.target.value});
 async function runDetect(src){
  if(!AI.key()){fillSet();sd.showModal();$('cAiStat').textContent='先填 AI 金鑰，才能自動辨識單品';return}
@@ -911,7 +914,7 @@ async function runDetect(src){
  $('tImg').src=src instanceof Blob?URL.createObjectURL(src):src;if(!td.open)td.showModal();
  const day=cur;
  try{const r=await AI.detect(src);if(cur!==day){td.close();return}
-  r.nw.forEach(n=>n.on=true);tRes=r;tSel=new Set([...(draft.items||[]).filter(id=>ITEMS[id]),...r.items]);
+  r.nw.forEach(n=>{n.on=true;n.sug=similar(n)});tRes=r;tSel=new Set([...(draft.items||[]).filter(id=>ITEMS[id]),...r.items]);
   for(const id of draft.items||[])if(ITEMS[id]&&!r.items.includes(id))r.items.push(id);
   tRender();$('tOk').disabled=false;$('tStat').textContent=r.items.length||r.nw.length?'確認一下，不對的點掉就好':'AI 沒認出單品，可以自己在衣櫃勾選';
  }catch(err){console.error('ai',err);$('tStat').textContent=err.offline?'目前離線，連線後再試':err.status===401?'AI 金鑰無效，請到 ⚙︎ 重新填':err.status===429?'AI 額度用完或太頻繁，稍後再試':'辨識失敗：'+err.message}}
@@ -929,6 +932,32 @@ $('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(d.mg){const s=srcFor(d.mg);if(s)queueIcon(d.mg,s);else $('cAiStat').textContent='找不到有標記這件的角色圖'}
  if(d.md){if(delArm!==d.md){delArm=d.md;renderMine();return}delArm=null;closet[d.md]={...closet[d.md],del:1,t:Date.now()};saveCloset();applyCloset();for(const k in log)log[k]=clean(log[k]);if(draft.items)draft.items=draft.items.filter(id=>ITEMS[id]);persist();markDirty();renderMine();render()}});
 $('mine').addEventListener('change',e=>{const id=e.target.dataset.mn;if(!id||!closet[id])return;const v=e.target.value.trim();if(!v)return;closet[id]={...closet[id],name:v.slice(0,20),t:Date.now()};saveCloset();applyCloset();markDirty();render()});
+/* ---------- 衣櫥：依分類檢視全部單品、穿過幾次、合併/改名/刪除 ---------- */
+let cSel=null,cMerge=false;
+function wornMap(){const m={};for(const k in log){const o=log[k];const ids=new Set(o.items||[]);if(!o.img){for(const c of ['top','bottom'])if(o[c])ids.add(o[c].id)}for(const id of ids){if(!m[id])m[id]={n:0,last:''};m[id].n++;if(k>m[id].last)m[id].last=k}}return m}
+const md=k=>k?(+k.slice(5,7))+'/'+(+k.slice(8)):'';
+function renderCloset(){const W=wornMap(),v=$('v-closet');let h='<p class="smut" style="margin:8px 0">點一件單品可以改名、合併重複的、或刪除。數字是穿過幾次。</p>';
+ for(const [cat,cn] of TAGCATS){const ids=Object.keys(ITEMS).filter(id=>ITEMS[id].cat===cat&&!ITEMS[id].none).sort((a,b)=>((W[b]||{}).n||0)-((W[a]||{}).n||0)||(ITEMS[a].name<ITEMS[b].name?-1:1));if(!ids.length)continue;
+  h+=`<h3>${cn}（${ids.length}）</h3><div class="cgrid">`+ids.map(id=>`<button type="button" class="citem${cMerge&&cSel&&id!==cSel?' tgt':''}" data-ci="${id}" aria-pressed="${id===cSel}">${icon(id,ITEMS[id].c,ITEMS[id].stripe)}<span class="n">${esc(label({id,c:ITEMS[id].c}))}</span><small>${(W[id]||{}).n||0} 次</small></button>`).join('')+'</div>';
+  if(cSel&&ITEMS[cSel]&&ITEMS[cSel].cat===cat){const it=ITEMS[cSel],w=W[cSel]||{n:0};
+   h+=`<div class="csheet" id="csheet">${cMerge?`<b>把「${esc(it.name)}」合併到哪一件？</b><span class="smut">點上面虛線框的單品。合併後，有標記它的日子都會換成那一件。</span><div class="srow"><button type="button" class="btn2" data-ca="cancel">取消</button></div>`:
+   `<b>${esc(label({id:cSel,c:it.c}))}</b><span class="smut">穿過 ${w.n} 次${w.last?'，最近 '+md(w.last):''}${it.custom?'':'（內建單品，不能改名或刪除）'}</span>`+(it.custom?`<input id="cName" value="${esc(it.name)}" maxlength="20" aria-label="名稱"><div class="srow"><button type="button" class="btn2" data-ca="rename">改名</button><button type="button" class="btn2 pri" data-ca="merge">合併到另一件</button><button type="button" class="btn2" data-ca="del">${delArm===cSel?'確定刪除':'刪除'}</button></div>`:'')}</div>`}}
+ v.innerHTML=h;const sh=$('csheet');if(sh&&!cMerge)sh.scrollIntoView({block:'nearest'})}
+function mergeItem(from,to){if(!closet[from]||from===to)return;if(!ITEMS[to].icon&&ITEMS[from].icon&&closet[to])closet[to]={...closet[to],icon:closet[from].icon,t:Date.now()};
+ closet[from]={...closet[from],del:1,to,t:Date.now()};saveCloset();applyCloset();for(const k in log)log[k]=clean(log[k]);if(draft.items)draft.items=[...new Set(draft.items.map(alias))].filter(id=>ITEMS[id]);persist();markDirty()}
+$('v-closet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.ci){if(cMerge&&cSel&&d.ci!==cSel){const f=cSel,fn=ITEMS[f].name,tn=label({id:d.ci,c:ITEMS[d.ci].c});mergeItem(f,d.ci);cMerge=false;cSel=d.ci;talk(`「${fn}」合併到「${tn}」了`);render();return}
+  if(cMerge)return;cSel=cSel===d.ci?null:d.ci;delArm=null;renderCloset();return}
+ if(d.ca==='cancel'){cMerge=false;renderCloset()}
+ if(d.ca==='merge'){cMerge=true;renderCloset()}
+ if(d.ca==='rename'){const v=$('cName').value.trim();if(!v||!closet[cSel])return;closet[cSel]={...closet[cSel],name:v.slice(0,20),t:Date.now()};saveCloset();const ded=applyCloset();if(ded){for(const k in log)log[k]=clean(log[k]);persist();cSel=alias(cSel);talk('名字一樣，已經合併成同一件')}markDirty();render()}
+ if(d.ca==='del'){if(delArm!==cSel){delArm=cSel;renderCloset();return}delArm=null;closet[cSel]={...closet[cSel],del:1,t:Date.now()};saveCloset();applyCloset();for(const k in log)log[k]=clean(log[k]);if(draft.items)draft.items=draft.items.filter(id=>ITEMS[id]);persist();markDirty();cSel=null;render()}});
+/* 辨識出的新單品 → 找衣櫥裡最像的幾件 */
+function similar(n){const strip=x=>String(x).replace(/[\s色的]/g,'');const a=strip(n.name);const bg=x=>{const r=new Set();for(let i=0;i<x.length-1;i++)r.add(x.slice(i,i+2));return r};const A=bg(a);
+ const hx=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return null;const v=parseInt(m[1],16);return [v>>16,(v>>8)&255,v&255]};const ca=hx(n.hex);
+ return Object.keys(ITEMS).filter(id=>ITEMS[id].cat===n.cat&&!ITEMS[id].none).map(id=>{const b=strip(ITEMS[id].name),B=bg(b);let sh=0;for(const x of A)if(B.has(x))sh++;
+  let sc=sh/Math.max(1,Math.min(A.size,B.size));const cb=hx((COLORS[ITEMS[id].c]||[])[1]);if(ca&&cb){const dd=Math.hypot(ca[0]-cb[0],ca[1]-cb[1],ca[2]-cb[2]);sc+=dd<60?.35:dd<110?.15:0}
+  return {id,sc}}).filter(x=>x.sc>=.4).sort((p,q)=>q.sc-p.sc).slice(0,3).map(x=>x.id)}
 /* 用標準臉把已存的照片日角色圖重生一輪；舊圖留在 prevImg，可一鍵還原 */
 const rfDays=()=>Object.keys(log).sort().filter(k=>log[k].img&&!(prefs.face?log[k].img===prefs.face.img:k==='2026-12-07'));
 let rfPick=null;const RF_SKIP=new Set(['2026-12-15']);

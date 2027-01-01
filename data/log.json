@@ -888,6 +888,35 @@
     "cmyawu0sn2",
     "cmyawu0sn3"
    ]
+  },
+  "2027-01-01": {
+   "note": "",
+   "savedAt": 1798790316974,
+   "w": {
+    "hi": 17,
+    "lo": 12,
+    "c": 53,
+    "p": 100
+   },
+   "top": {
+    "id": "teeWhite",
+    "c": "white"
+   },
+   "bottom": {
+    "id": "jeans",
+    "c": "denim"
+   },
+   "hair": {
+    "id": "hairLong",
+    "c": "hair"
+   },
+   "img": "gh:images/days/2027-01-01-mycpb5tm.png",
+   "iw": 344,
+   "ih": 1000,
+   "prevImg": "gh:images/days/2026-12-14-mxnhi9zk.png",
+   "piw": 371,
+   "pih": 1000,
+   "items": []
   }
  },
  "deleted": {

@@ -1078,9 +1078,10 @@
    "cat": "bag",
    "name": "黑白流蘇包",
    "hex": "#000000",
-   "t": 1797055001058,
+   "t": 1798911084360,
    "icon": "gh:images/items/cmxk042xr4-mxk05bzs.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1
   },
   "cmxk042xr5": {
    "cat": "acc",
@@ -1118,9 +1119,10 @@
    "cat": "bag",
    "name": "粉紅透明手提袋",
    "hex": "#d68a98",
-   "t": 1797182478757,
+   "t": 1798911079442,
    "icon": "gh:images/items/cmxm40gdn2-mxm41md7.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1
   },
   "cmxm42a360": {
    "cat": "top",

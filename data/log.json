@@ -159,8 +159,7 @@
    "items": [
     "jeans",
     "cmxm40gdn0",
-    "cmxm4gjfs0",
-    "cmxm40gdn1"
+    "cmxm4gjfs0"
    ]
   },
   "2026-12-11": {
@@ -1087,9 +1086,10 @@
    "cat": "acc",
    "name": "銀色手錶",
    "hex": "#b7b7b7",
-   "t": 1797054999387,
+   "t": 1798911090723,
    "icon": "gh:images/items/cmxk042xr5-mxk05am2.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1
   },
   "cmxk050h10": {
    "cat": "bag",
@@ -1111,9 +1111,10 @@
    "cat": "acc",
    "name": "黑色手錶",
    "hex": "#101010",
-   "t": 1797182440185,
+   "t": 1798911092582,
    "icon": "gh:images/items/cmxm40gdn1-mxm40sm7.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1
   },
   "cmxm40gdn2": {
    "cat": "bag",

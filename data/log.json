@@ -90,7 +90,7 @@
    "pih": 1000,
    "items": [
     "cmxdbndxi1",
-    "cmyawu0sn1",
+    "cmy2ipku50",
     "cmxdbm0vt0"
    ]
   },
@@ -567,7 +567,7 @@
    "piw": 371,
    "pih": 1000,
    "items": [
-    "cmyawu0sn1",
+    "cmy2ipku50",
     "pantsBlack",
     "cmxxzo3au0"
    ]
@@ -637,7 +637,7 @@
    "pih": 1000,
    "items": [
     "cmxk042xr0",
-    "cmyawu0sn1",
+    "cmy2ipku50",
     "cmxpa7uqr1",
     "cmy0u9ci10",
     "cmy0u9ci11",
@@ -811,7 +811,7 @@
    "pih": 1000,
    "items": [
     "cmxk042xr0",
-    "cmyawu0sn1",
+    "cmy2ipku50",
     "cmxpa7uqr1",
     "cmy0u9ci10",
     "cmy0u9ci11",
@@ -846,7 +846,7 @@
    "piw": 371,
    "pih": 1000,
    "items": [
-    "cmyawu0sn1",
+    "cmy2ipku50",
     "jeans",
     "cmxk042xr1",
     "cmxk042xr3",
@@ -882,7 +882,7 @@
    "pih": 1000,
    "items": [
     "cmyawu0sn0",
-    "cmyawu0sn1",
+    "cmy2ipku50",
     "cmyawu0sn2",
     "cmyawu0sn3"
    ]
@@ -1601,9 +1601,11 @@
    "cat": "outer",
    "name": "淺駝短袖外套",
    "hex": "#bfb597",
-   "t": 1798682037271,
+   "t": 1798911165546,
    "icon": "gh:images/items/cmyawu0sn1-myawud43.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1,
+   "to": "cmy2ipku50"
   },
   "cmyawu0sn2": {
    "cat": "bag",

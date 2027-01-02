@@ -393,7 +393,7 @@
    "items": [
     "cmxugwtjt0",
     "cmxqw2zdr1",
-    "cmxqw2zdr2",
+    "cmxm4nwig2",
     "cmxqw2zdr3",
     "cmxqw2zdr4",
     "cmxqw2zdr5"
@@ -1350,9 +1350,17 @@
    "cat": "bottom",
    "name": "深灰色寬褲",
    "hex": "#2f2f2f",
-   "t": 1797471501131,
+   "t": 1798913326319,
    "icon": "gh:images/items/cmxqw2zdr2-mxqw4dh6.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1,
+   "to": "cmxm4nwig2",
+   "mt": 1798913326319,
+   "md": [
+    "2026-12-17"
+   ],
+   "mk": [],
+   "undone": 0
   },
   "cmxqw2zdr3": {
    "cat": "shoes",

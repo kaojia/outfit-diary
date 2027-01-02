@@ -124,7 +124,7 @@
    "items": [
     "cmxm4nwig0",
     "cmxm4nwig1",
-    "cmxm4nwig2",
+    "cmxk042xr2",
     "cmxm4nwig3",
     "cmxm4nwig4"
    ]
@@ -393,7 +393,7 @@
    "items": [
     "cmxugwtjt0",
     "cmxqw2zdr1",
-    "cmxm4nwig2",
+    "cmxk042xr2",
     "cmxqw2zdr3",
     "cmxqw2zdr4",
     "cmxqw2zdr5"
@@ -1188,9 +1188,18 @@
    "cat": "bottom",
    "name": "深灰寬鬆牛仔褲",
    "hex": "#515051",
-   "t": 1797183550902,
+   "t": 1798913339414,
    "icon": "gh:images/items/cmxm4nwig2-mxm4olj5.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1,
+   "to": "cmxk042xr2",
+   "mt": 1798913339414,
+   "md": [
+    "2026-12-12",
+    "2026-12-17"
+   ],
+   "mk": [],
+   "undone": 0
   },
   "cmxm4nwig3": {
    "cat": "bag",

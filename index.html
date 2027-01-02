@@ -192,6 +192,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 input:not([type=checkbox]),select,textarea{font-size:16px!important}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.citem{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 4px;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.citem .ithumb,.citem svg{width:52px;height:52px}.citem span.n{font-size:11.5px;line-height:1.25;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.citem small{font-size:11px;color:var(--mut)}.citem[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.citem.tgt{border-style:dashed;border-color:var(--acc)}.csheet{border:1px solid var(--line);border-radius:16px;padding:10px;margin:4px 0 12px;display:grid;gap:8px;background:var(--card)}.csheet input{min-height:38px}.sugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px 28px;font-size:13px;color:var(--mut)}.sugg .tchip{padding:4px 8px}.sugg .ithumb,.sugg svg{width:28px;height:28px;vertical-align:middle}
 .cdays{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}.cdays button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:var(--ink)}.cdays img{height:130px;width:auto;display:block}.cdays small{font-size:12px;color:var(--mut)}
+.today{margin:6px 0 8px}.thead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.thead .btn2{flex:none;width:auto;padding:6px 14px}.tday{display:inline-flex;align-items:center;gap:4px}.tday .ithumb,.tday svg,.tday .hthumb{width:26px;height:26px}.tday i{font-style:normal;color:var(--mut);font-size:12px}
 #pstar,#pre1{display:none!important}
 </style>
 </head>
@@ -223,9 +224,10 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
       <button role="tab" aria-selected="false" data-tab="closet">衣櫥</button>
     </div>
     <div id="v-dress">
-      <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="preal" type="button">📸 實拍照生成</button><button class="btn2" id="ptxt" type="button">✍️ 打字生成</button><input type="file" id="prealf" accept="image/*" hidden><button class="btn2" id="pai" type="button" hidden>✨ AI 辨識</button><button class="btn2" id="pstar" type="button" hidden>⭐ 設為標準臉</button><button class="btn2" id="pre1" type="button" hidden>🔁 用標準重生這天</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="cats" id="cats"></div>
-      <p class="taghint" id="taghint" hidden>👇 勾選今天穿了哪些單品（可複選），或按「✨ AI 辨識單品」自動勾</p><div class="rail" id="rail"></div>
-      <p class="sum" id="sum"></p>
+      <div class="photo-row" id="prow"><button class="btn2" id="pup" type="button">📷 上傳角色圖</button><button class="btn2" id="preal" type="button">📸 實拍照生成</button><button class="btn2" id="ptxt" type="button">✍️ 打字生成</button><input type="file" id="prealf" accept="image/*" hidden><button class="btn2" id="pai" type="button" hidden>✨ AI 辨識</button><button class="btn2" id="pstar" type="button" hidden>⭐ 設為標準臉</button><button class="btn2" id="pre1" type="button" hidden>🔁 用標準重生這天</button><button class="btn2" id="pclr" type="button" hidden>改回衣櫃換裝</button><input type="file" id="pfile" accept="image/*" hidden></div><div class="today" id="today"></div>
+      <div id="picker" hidden><div class="cats" id="cats"></div>
+      <p class="taghint" id="taghint" hidden>👇 勾選今天穿了哪些單品（可複選），最常穿的排在前面</p><div class="rail" id="rail"></div></div>
+      <p class="sum" id="sum" hidden></p>
     </div>
     <div id="v-cal" hidden></div>
     <div id="v-stats" hidden></div>
@@ -270,7 +272,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
   <div class="srow"><button type="button" class="btn2" id="cGen" hidden></button></div>
   <div class="srow"><button type="button" class="btn2" id="cExp">匯出 JSON</button><label class="btn2 filebtn">匯入 JSON<input type="file" id="cImp" accept="application/json,.json" hidden></label></div>
   <div class="srow"><button value="close" class="btn2">關閉</button></div>
-  <p class="smut">版本 2027-01-03b</p>
+  <p class="smut">版本 2027-01-03c</p>
 </form></dialog>
 <dialog id="txtd" aria-labelledby="txtT"><form method="dialog" class="setf">
   <h2 id="txtT">打字生成角色圖</h2>
@@ -472,10 +474,14 @@ place();setTimeout(()=>{showTag()},3500);/* 2026-12-05: 人物固定在中間，
 let icN=0;const ICONS=new Set(['shirtBlueStripe','shirtGreenStripe','shirtWhite','shirtSage','shirtBrown','tankBlue','teeBlack','teeWhite','shortsBlack','pantsBlack','jeans','skirtKhaki','pantsGrey','skirtDenim']);
 const genQ=new Set();
 const icon=(id,c,st,u=++icN)=>ITEMS[id].icon?`<span class="cic${genQ.has(id)?' gen':''}"><img class="ithumb" src="${esc(imgSrc(ITEMS[id].icon))}" alt=""></span>`:ITEMS[id].custom&&genQ.has(id)?`<span class="cic gen">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ITEMS[id].p+'" fill="'+COLORS[c][1]+'" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></svg>'}</span>`:ITEMS[id].cat==='hair'?`<img class="hthumb" src="pics/h-${id}.webp" alt="">`:ICONS.has(id)?`<img class="ithumb" src="pics/i-${id}.webp" alt="">`:`<svg viewBox="0 0 24 24" aria-hidden="true">${st?`<defs><pattern id="st-${id}-${u}" width="2.4" height="24" patternUnits="userSpaceOnUse"><rect width="2.4" height="24" fill="#fff"/><rect width="1.2" height="24" fill="${COLORS[c][1]}"/></pattern></defs>`:''}<path d="${ITEMS[id].p}" fill="${st?`url(#st-${id}-${u})`:COLORS[c][1]}" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></svg>`;
+let pickOpen=false;
 function renderDress(){
  const CL=draft.img?TAGCATS:CATS;if(!CL.some(([k])=>k===cat))cat='top';
  $('cats').innerHTML=CL.map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
- $('rail').innerHTML=Object.entries(ITEMS).filter(([,v])=>v.cat===cat&&(draft.img||!v.custom)).map(([id,v])=>`<button class="item${v.none?' none':''}" data-id="${id}" aria-pressed="${draft.img?(draft.items||[]).includes(id):draft[cat].id===id}">${icon(id,v.c,v.stripe)}<span>${label({id,c:v.c})}</span></button>`).join('');
+ const W=wornMap(),TI=draft.img?(draft.items||[]).filter(id=>ITEMS[id]):CATS.map(([c])=>draft[c]&&draft[c].id).filter(id=>id&&ITEMS[id]&&!ITEMS[id].none);
+ $('today').innerHTML=`<div class="thead"><b>${cur===ymd(new Date())?'今天':'這天'}穿的</b><button type="button" class="btn2" id="pickT">${pickOpen?'收起':'＋ 加單品'}</button></div>`+(TI.length?`<div class="tchips">${TI.map(id=>`<button type="button" class="tchip tday" ${draft.img?`data-rm="${id}"`:`data-cat="${ITEMS[id].cat}"`}>${icon(id,ITEMS[id].c,ITEMS[id].stripe)} ${esc(label({id,c:ITEMS[id].c}))}${draft.img?' <i aria-hidden="true">✕</i>':''}</button>`).join('')}</div>`:`<p class="smut" style="margin:4px 0">${draft.img?'還沒標記單品。按「✨ AI 辨識」自動勾，或按「＋ 加單品」':'按「＋ 加單品」從衣櫃挑'}</p>`);
+ $('picker').hidden=!pickOpen;
+ $('rail').innerHTML=Object.entries(ITEMS).filter(([,v])=>v.cat===cat&&(draft.img||!v.custom)).sort((a,b)=>(a[1].none?1:0)-(b[1].none?1:0)||((W[b[0]]||{}).n||0)-((W[a[0]]||{}).n||0)).map(([id,v])=>`<button class="item${v.none?' none':''}" data-id="${id}" aria-pressed="${draft.img?(draft.items||[]).includes(id):draft[cat].id===id}">${icon(id,v.c,v.stripe)}<span>${label({id,c:v.c})}</span></button>`).join('');
  $('sum').textContent=draft.img?((draft.items||[]).length?'今天穿：'+draft.items.map(id=>label({id,c:ITEMS[id].c})).join('、')+'（照片角色圖）':'照片角色圖：還沒標記單品。按「✨ AI 辨識單品」自動勾選，或自己在上面點選'):'今天穿：'+names(draft);$('pclr').hidden=!draft.img;$('pai').hidden=!draft.img;$('pstar').hidden=!draft.img||!/^gh:/.test(draft.img);$('pre1').hidden=!draft.img||!log[cur]||log[cur].img!==draft.img||(prefs.face?prefs.face.img===draft.img:cur==='2026-12-07')||rfBusy;$('pstar').textContent=prefs.face&&prefs.face.img===draft.img?'⭐ 目前的標準臉':'⭐ 設為標準臉';$('taghint').hidden=!draft.img;
 }
 /* ---------- 當天天氣（Open-Meteo，免金鑰；平常用手機定位，拒絕時用台北；旅行期間用設定的城市） ---------- */
@@ -576,6 +582,9 @@ function setTab(v){tab=v;for(const b of document.querySelectorAll('[data-tab]'))
 function goto(k){cur=k;pickDraft();for(const [c] of CATS)wear(c,draft[c]);hop();render()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='pickT'){pickOpen=!pickOpen;renderDress();return}
+ if(d.rm){draft.items=(draft.items||[]).filter(x=>x!==d.rm);render();return}
+ if(d.cat&&b.classList.contains('tday')){cat=d.cat;pickOpen=true;renderDress();return}
  if(d.tab)setTab(d.tab);
  else if(d.cat){cat=d.cat;renderDress()}
  else if(d.id&&draft.img){const s=new Set(draft.items||[]);s.has(d.id)?s.delete(d.id):s.add(d.id);draft.items=[...s];render()}
@@ -943,7 +952,7 @@ function renderCloset(){const W=wornMap(),v=$('v-closet');let h='<p class="smut"
   h+=`<h3>${cn}（${ids.length}）</h3><div class="cgrid">`+ids.map(id=>`<button type="button" class="citem${cMerge&&cSel&&id!==cSel?' tgt':''}" data-ci="${id}" aria-pressed="${id===cSel}">${icon(id,ITEMS[id].c,ITEMS[id].stripe)}<span class="n">${esc(label({id,c:ITEMS[id].c}))}</span><small>${(W[id]||{}).n||0} 次</small></button>`).join('')+'</div>';
   if(cSel&&ITEMS[cSel]&&ITEMS[cSel].cat===cat){const it=ITEMS[cSel],w=W[cSel]||{n:0};
    h+=`<div class="csheet" id="csheet">${cMerge?`<b>把「${esc(it.name)}」合併到哪一件？</b><span class="smut">點上面虛線框的單品。合併後，有標記它的日子都會換成那一件。</span><div class="srow"><button type="button" class="btn2" data-ca="cancel">取消</button></div>`:
-   `<b>${esc(label({id:cSel,c:it.c}))}</b><span class="smut">穿過 ${w.n} 次${w.last?'，最近 '+md(w.last):''}${it.custom?'':'（內建單品，不能改名或刪除）'}</span>${(w.days||[]).length?`<div class="cdays">${w.days.slice().sort().reverse().map(k=>`<button type="button" data-cd="${k}" aria-label="${md(k)}">${thumb(log[k],'')}<small>${md(k)}</small></button>`).join('')}</div>`:''}`+(it.custom?`<input id="cName" value="${esc(it.name)}" maxlength="20" aria-label="名稱"><div class="srow"><button type="button" class="btn2" data-ca="rename">改名</button><button type="button" class="btn2 pri" data-ca="merge">合併到另一件</button><button type="button" class="btn2" data-ca="del">${delArm===cSel?'確定刪除':'刪除'}</button></div>`:'')}</div>`}}
+   `<b>${esc(label({id:cSel,c:it.c}))}</b><span class="smut">穿過 ${w.n} 次${w.last?'，最近 '+md(w.last):''}${it.custom?'':'（內建單品，不能改名或刪除）'}</span>${(w.days||[]).length?`<div class="cdays">${w.days.slice().sort().reverse().map(k=>`<button type="button" data-cd="${k}" aria-label="${md(k)}">${thumb(log[k],'')}<small>${md(k)}</small></button>`).join('')}</div>`:''}`+`<div class="srow"><button type="button" class="btn2 pri" data-ca="wear">👕 今天穿這件</button></div>`+(it.custom?`<input id="cName" value="${esc(it.name)}" maxlength="20" aria-label="名稱"><div class="srow"><button type="button" class="btn2" data-ca="rename">改名</button><button type="button" class="btn2 pri" data-ca="merge">合併到另一件</button><button type="button" class="btn2" data-ca="del">${delArm===cSel?'確定刪除':'刪除'}</button></div>`:'')}</div>`}}
  v.innerHTML=h;const sh=$('csheet');if(sh&&!cMerge)sh.scrollIntoView({block:'nearest'})}
 const MHIST={"cmxqw2zdr0":{"d":["2026-12-17","2026-12-20","2026-12-26"],"k":[]},"cmxo4mm930":{"d":["2026-12-15"],"k":[]},"cmxdbnr3p0":{"d":["2026-12-24","2026-12-28","2026-12-30"],"k":[]},"cmxdbop4w0":{"d":["2026-12-06","2026-12-22","2026-12-24","2026-12-28","2026-12-30"],"k":[]},"cmyawu0sn1":{"d":["2026-12-06","2026-12-22","2026-12-24","2026-12-28","2026-12-30","2026-12-31"],"k":[]}};/* 2027-01-03 前的合併（從 data 分支歷史算出當時被換掉的日子） */
 function mergeItem(from,to){if(!closet[from]||from===to)return;const md=Object.keys(log).filter(k=>(log[k].items||[]).includes(from)).sort(),mk=md.filter(k=>(log[k].items||[]).includes(to));if(!ITEMS[to].icon&&ITEMS[from].icon&&closet[to])closet[to]={...closet[to],icon:closet[from].icon,t:Date.now()};
@@ -958,6 +967,11 @@ $('v-closet').addEventListener('click',e=>{const b=e.target.closest('button');if
  if(d.um){const f=d.um,n=closet[f].name;unmerge(f);talk(`「${n}」拆回來了，那幾天的標記也還原了`);cSel=f;render();return}
  if(d.ci){if(cMerge&&cSel&&d.ci!==cSel){const f=cSel,fn=ITEMS[f].name,tn=label({id:d.ci,c:ITEMS[d.ci].c});mergeItem(f,d.ci);cMerge=false;cSel=d.ci;talk(`「${fn}」合併到「${tn}」了，合併錯了可以在衣櫥最上面復原`);render();return}
   if(cMerge)return;cSel=cSel===d.ci?null:d.ci;delArm=null;renderCloset();return}
+ if(d.ca==='wear'){const id=cSel,it=ITEMS[id],t=ymd(new Date());if(cur!==t){vm=new Date();vm.setDate(1);goto(t)}
+  if(draft.img){const s2=new Set(draft.items||[]);s2.add(id);draft.items=[...s2];saveNow();setTab('dress');talk('已經把「'+label({id,c:it.c})+'」加到今天 ✨')}
+  else if(!it.custom&&CATS.some(([c])=>c===it.cat)){draft[it.cat]={id,c:it.c};wear();setTab('dress');talk('今天就穿它！記得按儲存喔')}
+  else{setTab('dress');talk('今天還沒有角色圖，先用 📸 或 ✍️ 生成，再把「'+label({id,c:it.c})+'」勾起來')}
+  window.scrollTo({top:0,behavior:'smooth'});return}
  if(d.ca==='cancel'){cMerge=false;renderCloset()}
  if(d.ca==='merge'){cMerge=true;renderCloset()}
  if(d.ca==='rename'){const v=$('cName').value.trim();if(!v||!closet[cSel])return;closet[cSel]={...closet[cSel],name:v.slice(0,20),t:Date.now()};saveCloset();const ded=applyCloset();if(ded){for(const k in log)log[k]=clean(log[k]);persist();cSel=alias(cSel);talk('名字一樣，已經合併成同一件')}markDirty();render()}

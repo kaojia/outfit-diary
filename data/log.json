@@ -362,8 +362,7 @@
     "cmxdbpjwi0",
     "cmxk042xr3",
     "cmxo4mm931",
-    "cmxr0ndnm0",
-    "cmxr0ndnm1"
+    "cmxr0ndnm0"
    ]
   },
   "2026-12-17": {
@@ -1387,9 +1386,10 @@
    "cat": "bag",
    "name": "咖啡色紙袋",
    "hex": "#a67b4f",
-   "t": 1797479122308,
+   "t": 1798911073986,
    "icon": "gh:images/items/cmxr0ndnm1-mxr0nqb1.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1
   },
   "cmxugwtjt0": {
    "cat": "outer",

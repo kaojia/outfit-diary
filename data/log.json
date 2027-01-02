@@ -711,7 +711,7 @@
     "cmxugwtjt0",
     "jeans",
     "cmy0u9ci11",
-    "cmy3s27sh0",
+    "cmy5msx7g0",
     "cmy3s27si1"
    ]
   },
@@ -1539,9 +1539,17 @@
    "cat": "top",
    "name": "黑色長袖上衣",
    "hex": "#000000",
-   "t": 1798250755852,
+   "t": 1798911832332,
    "icon": "gh:images/items/cmy3s27sh0-my3s2iek.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1,
+   "to": "cmy5msx7g0",
+   "mt": 1798911832332,
+   "md": [
+    "2026-12-26"
+   ],
+   "mk": [],
+   "undone": 0
   },
   "cmy3s27si1": {
    "cat": "bag",

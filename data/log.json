@@ -324,7 +324,7 @@
    "pih": 1000,
    "items": [
     "cmxk042xr3",
-    "cmxo4mm930",
+    "cmxqw4thh0",
     "cmxo4mm931",
     "cmxo4mm932"
    ]
@@ -1273,9 +1273,11 @@
    "cat": "top",
    "name": "藍色針織開襟上衣",
    "hex": "#7289aa",
-   "t": 1797304410633,
+   "t": 1798911142563,
    "icon": "gh:images/items/cmxo4mm930-mxo4mxr9.png",
-   "gen": 1
+   "gen": 1,
+   "del": 1,
+   "to": "cmxqw4thh0"
   },
   "cmxo4mm931": {
    "cat": "outer",
